@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://skills.sh/theisolatifybrand/design-skills"><img src="https://skills.sh/b/theisolatifybrand/design-skills" alt="skills.sh installs" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat" alt="MIT license" /></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D18-111111?style=flat" alt="Node 18 or newer" /></a>
   <a href="#every-agent"><img src="https://img.shields.io/badge/agents-20-111111?style=flat" alt="20 agents" /></a>
