@@ -6,7 +6,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/isolatify-design-skills"><img src="https://img.shields.io/npm/v/isolatify-design-skills?style=flat&color=111111" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat" alt="MIT license" /></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D18-111111?style=flat" alt="Node 18 or newer" /></a>
   <a href="#every-agent"><img src="https://img.shields.io/badge/agents-20-111111?style=flat" alt="20 agents" /></a>
@@ -17,7 +16,7 @@
   It asks you first, then builds something that does not look generated.
 </h3>
 
-<p align="center"><code>npx isolatify-design-skills</code></p>
+<p align="center"><code>npx skills add theisolatifybrand/design-skills</code></p>
 
 **Isolatify** is a design skill pack for AI coding agents. Inside your agent it runs a
 short interview — your business, your assets, what you love and what you hate — then
@@ -44,25 +43,39 @@ The page below was built from one brief: a fictional hot sauce, one HTML file, a
 ## Install
 
 ```bash
-npx isolatify-design-skills
+npx skills add theisolatifybrand/design-skills
 ```
 
-That writes the four skills into the eight folders that cover most agents. Restart your
-agent, then ask:
+The [skills CLI](https://github.com/vercel-labs/skills) reads this repo from GitHub. It
+finds all four skills, asks which agents you want, and links them into their folders.
+Restart your agent, then ask:
 
 ```
 Build me a landing page for my company. Ask me questions first.
 ```
 
-Pick your targets, install into a project, or install into one folder:
+Pick skills, agents or scope:
 
 ```bash
-npx isolatify-design-skills --all                  # all 20 agent folders
-npx isolatify-design-skills --project              # this repo only
-npx isolatify-design-skills --targets claude,codex # exactly these
-npx isolatify-design-skills --dir ./design-skills  # one plain folder
-npx isolatify-design-skills --list                 # skills and targets
+npx skills add theisolatifybrand/design-skills --all                    # every agent, no prompts
+npx skills add theisolatifybrand/design-skills -g                       # every project on this machine
+npx skills add theisolatifybrand/design-skills --skill isolatify-design # the main skill only
+npx skills add theisolatifybrand/design-skills --list                   # show the four skills
 ```
+
+<details>
+<summary><b>Install into every agent folder at once (optional)</b></summary>
+
+The repo also ships a small Node installer. It writes the four skills into the agent
+folders you choose. It runs straight from GitHub, so nothing is published to npm.
+
+```bash
+npx --yes github:theisolatifybrand/design-skills --all
+npx --yes github:theisolatifybrand/design-skills --targets claude,codex
+npx --yes github:theisolatifybrand/design-skills --list
+```
+
+</details>
 
 <details>
 <summary><b>As a Claude Code plugin</b></summary>
@@ -72,7 +85,7 @@ npx isolatify-design-skills --list                 # skills and targets
 /plugin install isolatify@isolatify
 ```
 
-The skills arrive namespaced as `isolatify:`. No npm needed.
+The skills arrive namespaced as `isolatify:`.
 
 </details>
 
@@ -250,19 +263,20 @@ Build a 3D product stage for this bottle, with a still fallback.
 
 | Symptom | Fix |
 |---|---|
-| The agent did not ask questions | Restart the agent after install. Name the skill in your prompt. Check `npx isolatify-design-skills --list` shows your target. |
-| The skill is not listed | Wrong folder for your tool. Use the table above, or run `--targets <name>`. |
+| The agent did not ask questions | Restart the agent after install. Name the skill in your prompt. Check `npx skills add theisolatifybrand/design-skills --list` finds the four skills. |
+| The skill is not listed | Wrong folder for your tool. Run the add command again with `--agent <name>`. |
 | Cursor does not see it | Enable Agent Skills in Cursor settings, then reload the window. |
 | Gemini CLI does not see it | Use `.gemini/skills` or `~/.gemini/skills`; `.agents/skills` also works. |
 | Codex does not see it | Start a new session. Codex reads `.agents/skills`, not `.claude/skills`. |
-| Skills skipped on reinstall | A copy already exists. Add `--force`. |
-| Old version after an update | `npx isolatify-design-skills --force`, then restart. |
+| Skills skipped on reinstall | A copy already exists. Run `npx skills update`. |
+| Old version after an update | `npx skills update`, then restart. |
 
 ## Update and remove
 
 ```bash
-npx isolatify-design-skills --force      # replace an older copy
-npx isolatify-design-skills --uninstall  # remove from the targets
+npx skills update                    # update every installed skill
+npx skills list                      # what is installed
+npx skills remove isolatify-design   # remove the main skill
 ```
 
 ## Credits

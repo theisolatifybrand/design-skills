@@ -1,6 +1,7 @@
 {
   "name": "isolatify-design-skills",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "private": true,
   "description": "Design skills that make AI agents build distinctive, high-craft websites instead of AI slop. It interviews you first, blends the other design skills on your machine, then builds. Works with Claude Code, Codex, Cursor, OpenCode, Antigravity, Copilot, Gemini CLI, Windsurf, Muse and more.",
   "bin": {
     "isolatify-design-skills": "bin/install.js",
@@ -55,8 +56,5 @@
   "homepage": "https://github.com/theisolatifybrand/design-skills#readme",
   "bugs": {
     "url": "https://github.com/theisolatifybrand/design-skills/issues"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

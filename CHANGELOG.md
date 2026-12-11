@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-11
+
+- Install with `npx skills add theisolatifybrand/design-skills`. The skills CLI reads the repo from GitHub.
+- The npm package is gone. The folder installer still runs from GitHub with `npx --yes github:theisolatifybrand/design-skills`.
+
 ## 1.1.0 — 2026-12-11
 
 ### The skill asks first
