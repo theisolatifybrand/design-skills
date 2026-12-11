@@ -1,0 +1,17 @@
+{
+  "name": "isolatify",
+  "version": "1.1.0",
+  "description": "Design skills that make an AI agent build distinctive, high-craft websites instead of AI slop. Interviews the user, blends the other skills on the machine, forces one concept and one device, and gates the result on craft.",
+  "author": {
+    "name": "Isolatify"
+  },
+  "homepage": "https://github.com/theisolatifybrand/design-skills",
+  "repository": "https://github.com/theisolatifybrand/design-skills",
+  "license": "MIT",
+  "skills": [
+    "./skills/isolatify-design",
+    "./skills/isolatify-motion",
+    "./skills/isolatify-3d-stage",
+    "./skills/isolatify-critique"
+  ]
+}

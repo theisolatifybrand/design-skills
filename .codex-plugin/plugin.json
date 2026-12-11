@@ -1,0 +1,28 @@
+{
+  "name": "isolatify",
+  "version": "1.1.0",
+  "description": "Design skills that make an AI agent build distinctive, high-craft websites instead of AI slop. It interviews the user first.",
+  "author": {
+    "name": "Isolatify",
+    "url": "https://github.com/theisolatifybrand"
+  },
+  "homepage": "https://github.com/theisolatifybrand/design-skills",
+  "repository": "https://github.com/theisolatifybrand/design-skills",
+  "license": "MIT",
+  "keywords": ["skills", "design", "frontend", "anti-slop", "art-direction"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Isolatify Design",
+    "shortDescription": "Distinctive, high-craft websites. It asks you first.",
+    "longDescription": "Four design skills for coding agents: art direction, motion, a 3D stage, and a critique pass. The main skill interviews you in three short rounds, blends the other design skills installed on your machine, writes one concept and one device, then builds and checks the result. No generic gradients, no centred hero, no stock slop.",
+    "developerName": "Isolatify",
+    "category": "Design",
+    "capabilities": [],
+    "websiteURL": "https://github.com/theisolatifybrand/design-skills",
+    "defaultPrompt": [
+      "Build me a landing page for my company. Ask me questions first.",
+      "Redesign this page so it does not look AI-generated.",
+      "Design a product page with one strong idea and real craft."
+    ]
+  }
+}
