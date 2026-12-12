@@ -40,9 +40,10 @@ Type:
 - **Anton** for every display line, set by cap height (34px logo, 480px giant word,
   163px section headlines).
 - **Newsreader** for body copy at 23px, measure ~60 characters.
-- **Archivo Narrow 600** for 13px tracked feature labels.
+- **Archivo Narrow 600** for numerals and spec labels only (13px, tracked) — the one
+  third family the floor allows, and it carries no prose.
 
-Three families, three jobs, no overlap.
+Two voices and a numerals face, each with one job and no overlap.
 
 ## The composition
 
@@ -64,7 +65,7 @@ Three families, three jobs, no overlap.
 
 One moment: **the flavour switch.**
 
-- The bottle slides out left (0.43s, ease-in cubic).
+- The bottle slides out left (0.43s, `--ease-out` cubic-bezier(0.23, 1, 0.32, 1)).
 - A liquid wipe sweeps right to left (0.23–1.07s, ease-in-out cubic), dragging the old
   word into S-shaped bends and pulling the new word in behind it.
 - The nav, logo and pills recolour as the wipe edge passes their horizontal centre.

@@ -4,7 +4,7 @@ description: "Build, audit and extend a design system: tokens, components, icons
 license: MIT
 compatibility: "Any agent that reads SKILL.md (Claude Code, Codex, Cursor, Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more). No runtime dependency."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---
@@ -141,12 +141,13 @@ scale nobody memorises.
 - Colour: ramps with a constant OKLCH hue, finer steps at the light end, no two steps under
   0.03 L apart, and a solid fill that sits on the 600 step (or Radix 9) so white text passes
   contrast.
-- Spacing: `0 2 4 8 12 16 24 32 40 48 64 80 96`. One base, usually 4 or 8.
+- Spacing: `4 8 12 16 24 32 48 64 96 128`. One base of 8, with 4 for fine work.
 - Type: `12 14 16 18 20 24 30 36 48 60 72 96 128`, snapped down to the step with its own
   line-height. Name text styles by role, not size.
 - Radius: `0 2 4 6 8 12 16 24 full`, two or three roles in use.
-- Motion: `instant 50`, `fast 100`, `normal 200`, `moderate 300`, `slow 400`,
-  `deliberate 600`, with easing values from the motion skill.
+- Motion: `instant 50`, `fast 125`, `normal 200`, `moderate 250`, `slow 400`,
+  `drawer 500`, `deliberate 600`, with easing values from the motion skill and the craft
+  floor. The durations are the craft floor's, so the system and the page cannot disagree.
 - Z-index: `0 10 20 30 40 50` for content, plus named layers `dropdown 1000`, `sticky 1100`,
   `modal 1200`, `popover 1300`, `tooltip 1400`.
 

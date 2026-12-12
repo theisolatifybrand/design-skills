@@ -4,7 +4,7 @@ description: "Decide, specify and build motion for interfaces and websites so it
 license: MIT
 compatibility: "Any agent that reads SKILL.md. No runtime dependency; works with CSS, WAAPI, Motion, GSAP or plain rAF."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---

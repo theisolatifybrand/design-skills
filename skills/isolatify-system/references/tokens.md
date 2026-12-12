@@ -139,7 +139,7 @@ Rules:
 
 | Scale | Values |
 |---|---|
-| **Spacing** | `0 2 4 8 12 16 24 32 40 48 64 80 96` |
+| **Spacing** | `4 8 12 16 24 32 48 64 96 128` — one scale, 8 base, 4 for fine work |
 | **Type** | `12 14 16 18 20 24 30 36 48 60 72 96 128` — snap down, take that step's line-height |
 | **Radius** | `0 2 4 6 8 12 16 24 full` |
 | **Z-index** | `0 10 20 30 40 50` plus `dropdown 1000`, `sticky 1100`, `modal 1200`, `popover 1300`, `tooltip 1400` |
@@ -151,21 +151,28 @@ every role has a line-height of its own.
 
 ## 7. Motion tokens
 
+Durations follow the craft floor, so the system and the page cannot disagree:
+
 | Token | Value | Used for |
 |---|---|---|
 | `instant` | 50ms | Checkbox tick, toggle |
-| `fast` | 100ms | Tooltip, chip dismiss |
-| `normal` | 200ms | Dropdown, focus ring |
-| `moderate` | 300ms | Modal, panel |
-| `slow` | 400ms | Page-level change |
-| `deliberate` | 600ms | Onboarding reveal |
+| `fast` | 125ms | Tooltip, chip dismiss |
+| `normal` | 200ms | Dropdown, popover, focus ring |
+| `moderate` | 250ms | Modal, panel |
+| `slow` | 400ms | Toast, page-level change |
+| `drawer` | 500ms | Full-width edge sheet |
+| `deliberate` | 600ms | Onboarding reveal, clip-path reveal |
 
-Easing: `standard cubic-bezier(0.2,0,0,1)`, `decelerate cubic-bezier(0,0,0.2,1)` for
-entering, `accelerate cubic-bezier(0.3,0,1,0.3)` for leaving, a spring
-`cubic-bezier(0.34,1.56,0.64,1)` only for playful brands, `linear` only for loops.
+Easing, one family: `ease-out cubic-bezier(0.23,1,0.32,1)` is the default for entering,
+exiting and state changes; `ease-in-out cubic-bezier(0.77,0,0.175,1)` for movement and
+morphs; `ease-drawer cubic-bezier(0.32,0,0.72,1)` for a full-width edge sheet; a spring
+`cubic-bezier(0.34,1.56,0.64,1)` only for playful brands; `linear` only for loops. Never
+`ease-in` on UI. When a host library ships its own names (Material's `standard`,
+`decelerate`, `accelerate`), map them onto these values and record the mapping — do not
+ship two default curves.
 
-Stagger 30–50ms, lead with the most important item, total sequence under 500ms, direction
-consistent in and out. Reduced motion is handled at system level: remove slides, scale and
+Stagger 30–80ms, lead with the most important item, total sequence ≤300ms in product UI
+(≤600ms on marketing surfaces), direction consistent in and out. Reduced motion is handled at system level: remove slides, scale and
 rotation, keep opacity fades.
 
 ## 8. States and surfaces

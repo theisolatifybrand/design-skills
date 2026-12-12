@@ -1,0 +1,16 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Design",
+      "description": "Art-direct the page and judge the words: interview, concept, one device, then a review pass.",
+      "skills": ["isolatify-design", "isolatify-critique", "isolatify-copy"]
+    },
+    {
+      "title": "Build",
+      "description": "The moving, the physical and the systematic: motion, a 3D product stage, and tokens.",
+      "skills": ["isolatify-motion", "isolatify-3d-stage", "isolatify-system"]
+    }
+  ]
+}

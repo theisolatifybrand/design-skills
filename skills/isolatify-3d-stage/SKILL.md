@@ -4,7 +4,7 @@ description: "Stage a real product as a 3D object in the browser: a pinned hero 
 license: MIT
 compatibility: "Any agent that reads SKILL.md. Works with three.js, R3F, Babylon, WebGPU or a custom renderer; no runtime dependency."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---

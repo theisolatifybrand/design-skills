@@ -4,7 +4,7 @@ description: "Review a page, screen or interface against the pack's craft floor 
 license: MIT
 compatibility: "Any agent that reads SKILL.md. No runtime dependency. Screenshots, a URL, a repo or code are all reviewable input."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---

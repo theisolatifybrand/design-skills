@@ -42,7 +42,8 @@ files disagree, this file wins.
 | Line-height | Unitless. Display 1.05–1.15, heading 1.2–1.3, body 1.5–1.65, long-form 1.6–1.75. | exact |
 | Measure | 45–75 characters (~65 ideal), always capped. Never over 80ch. | strong |
 | Tracking | Display −0.01 to −0.04em, body 0, uppercase labels +0.05 to +0.14em. | strong |
-| En dashes in text | `-webkit-line-clamp` needs `-webkit-box`; truncation needs a way back. | exact |
+| Truncation | `-webkit-line-clamp` needs `-webkit-box`; truncated text needs a way back to the full value. | exact |
+| Dashes | A range takes an en dash (`2024–2026`, `10–20`); a compound word takes a hyphen. Never a spaced hyphen as a dash. | strong |
 | Numerals | `tabular-nums` for tables, counters, prices, timers. Proportional in prose. | exact |
 | Display ceiling | 6rem on a normal page, up to 40–60% of viewport height only for a type-as-image device | heuristic |
 | Mobile input text | Inputs render at 16px or Safari zooms the page. | exact |

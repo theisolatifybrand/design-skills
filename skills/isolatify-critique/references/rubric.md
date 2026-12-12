@@ -123,8 +123,10 @@ designer; critique the artefact. Never use a vague taste word where a measuremen
 
 ## 5. Findings limit, the climb, what to protect
 
-- **3–5 findings** for a broad read, **up to 7** for a targeted one. Craft findings first,
-  because they are the floor and the cheapest wins.
+- **The findings table takes up to 15**, ranked by reach (the cap in `SKILL.md`). A scored
+  read names the **3–5 that carry the grade** — up to 7 on a targeted pass — and the rest
+  stay in the table without a score behind them. Craft findings first, because they are the
+  floor and the cheapest wins.
 - **The climb** — one or two moves that lift the rung, named as moves, not as wishes.
 - **What to protect** — the strongest decision already present, with why it is
   load-bearing. A review that finds nothing to protect has not looked.
@@ -160,5 +162,6 @@ same collision the same way every time, or the review stops being a standard.
 6. Ladder rung justified by the inevitability test and the cropped screenshot test.
 7. Grade chosen from the three, with the masking caveat.
 8. Five dimensions weighted for this artifact, not the default.
-9. Three to five findings, the climb, and what to protect.
+9. Up to 15 findings ranked by reach; the three to five that carry the grade are named, with
+   the climb and what to protect.
 10. Any conflict decided by a ranking, and any defended break named as protected.

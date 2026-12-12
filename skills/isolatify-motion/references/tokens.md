@@ -65,7 +65,7 @@ Rule: UI under **300ms**. Modals, drawers, sheets and toasts are the documented 
 
 | Motion | Value |
 |---|---|
-| Press | `scale(0.97)`, range 0.95–0.98 |
+| Press | `scale(0.97)`, range 0.96–0.98. 0.95 or lower reads as a mistake, not a press. |
 | Entry floor | Never below `scale(0.9)`; 0.95–0.97 typical |
 | Tiny entry (tooltip, popover) | `scale(0.97)` |
 | Modal entry | `scale(0.96)`, centred |

@@ -4,7 +4,7 @@ description: "Art-direct and build distinctive, high-craft websites and product 
 license: MIT
 compatibility: "Any agent that reads SKILL.md (Claude Code, Codex, Cursor, Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more). No runtime dependency."
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---

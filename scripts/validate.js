@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
-/** Validate the bundled skills: frontmatter, naming, links, placeholders. */
+/**
+ * Validate the bundled skills: frontmatter, naming, links, placeholders.
+ * Reference links are checked in every markdown file, so a cross-skill link
+ * (`../../isolatify-design/references/craft-floor.md`) breaks the build too.
+ */
 
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +28,17 @@ function frontmatter(text) {
     } else if (key && /^\s+/.test(line)) {
       out[key] = (out[key] ? out[key] + ' ' : '') + line.trim();
     }
+  }
+  return out;
+}
+
+/** Every markdown file under a skill folder, SKILL.md and references alike. */
+function markdownFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...markdownFiles(abs));
+    else if (entry.name.endsWith('.md')) out.push(abs);
   }
   return out;
 }
@@ -52,14 +67,41 @@ for (const id of dirs) {
   else if (fm.description.length > 1024) errors.push(id + ': description is ' + fm.description.length + ' chars (max 1024)');
   if (text.length < 800) warnings.push(id + ': short skill body (' + text.length + ' chars)');
 
-  const refs = [...text.matchAll(/`?(references\/[a-z0-9-]+\.md)`?/g)].map((m) => m[1]);
-  for (const ref of new Set(refs)) {
-    if (!fs.existsSync(path.join(SKILLS, id, ref))) errors.push(id + ': broken reference ' + ref);
-  }
-
   for (const bad of ['TODO', 'FIXME', 'lorem ipsum dolor', 'your brand name']) {
     if (text.toLowerCase().includes(bad.toLowerCase())) {
       warnings.push(id + ': contains "' + bad + '" (check it is intentional)');
+    }
+  }
+}
+
+/*
+ * Reference links, resolved from the file that holds them — not from the skill
+ * folder. Both shapes are checked:
+ *   references/craft-floor.md                        (same skill)
+ *   ../../isolatify-design/references/craft-floor.md (another skill)
+ * A link that climbs out of skills/ is an error: the pack ships as one folder.
+ */
+for (const id of dirs) {
+  const dir = path.join(SKILLS, id);
+  if (!fs.existsSync(dir)) continue;
+  for (const file of markdownFiles(dir)) {
+    const body = fs.readFileSync(file, 'utf8');
+    const links = [...body.matchAll(/`([^`\n]*references\/[a-z0-9-]+\.md)`/g)].map((m) => m[1]);
+    for (const link of new Set(links)) {
+      const shown = path.relative(ROOT, file);
+      // A link resolves from the file that holds it, or from the skill root:
+      // `references/x.md` in a reference file means the same skill's folder.
+      const candidates = [
+        path.resolve(path.dirname(file), link),
+        path.resolve(dir, link),
+        path.resolve(ROOT, link)
+      ];
+      const target = candidates.find((p) => fs.existsSync(p));
+      if (!target) {
+        errors.push(id + ': broken reference ' + link + ' in ' + shown);
+      } else if (!target.startsWith(SKILLS + path.sep)) {
+        errors.push(id + ': reference ' + link + ' in ' + shown + ' points outside skills/');
+      }
     }
   }
 }

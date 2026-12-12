@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.1 — 2026-12-12
+
+Consistency fixes. No skill changed its method.
+
+- `craft-floor.md`: the truncation row carried the wrong label. Truncation and the en-dash
+  rule are now two rows.
+- One spacing scale. `isolatify-system` now uses the floor's
+  `4 8 12 16 24 32 48 64 96 128`.
+- One motion clock. `isolatify-system` durations now match the floor — tooltip 125ms, popover
+  200ms, modal 250ms, toast 400ms, drawer 500ms — and the default curve is
+  `ease-out cubic-bezier(0.23,1,0.32,1)`. Stagger is 30–80ms, ≤300ms in product UI.
+- Press scale: `isolatify-motion` no longer allows 0.95. The range is 0.96–0.98.
+- Findings count: the table takes up to 15, ranked by reach. The rubric names the 3–5 that
+  carry the grade, and `SKILL.md` and `rubric.md` now say the same thing.
+- `case-helio.md`: the bottle exit uses `--ease-out`, and the third family is numerals and
+  labels only, as the floor allows.
+- `scripts/validate.js`: reference links are checked in every markdown file, cross-skill
+  paths included, and a link that points outside `skills/` fails the build.
+- New `skills.sh.json`, which groups the six skills on the skills.sh repo page.
+
 ## 2.0.0 — 2026-12-12
 
 Version 2 studies twelve open skill packs — Emil Kowalski, Garden web-design-engineer,
