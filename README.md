@@ -189,23 +189,6 @@ Then it sends a five-line summary and one *"anything wrong with that?"* before i
 
 </details>
 
-<details>
-<summary><b>What the blend looks like</b></summary>
-
-A page built from one skill looks like that skill. A page built from three skills, blended
-with judgment, looks like your brand. The agent names the rules it took:
-
-```
-BLENDED  brandkit      — brand lock and a material-derived palette
-BLENDED  material-3    — elevation ramp and state layers
-BLENDED  tastemaker    — craft floor and the anti-slop tells
-```
-
-Rules, not styles. Three skills maximum. If another skill needs a paid service or an API
-key, it asks first. This pack is the spine; the others are ingredients.
-
-</details>
-
 ## Skills and what they do
 
 | Skill | What it does | Loads when |
@@ -255,28 +238,8 @@ npx skills remove isolatify-design   # remove the main skill
 
 **Can I read the source?**
 Yes. Every skill is a `SKILL.md` with reference files, in [`skills/`](skills). The craft floor
-and most exact numbers come from twelve open skill packs, credited below.
-
-## What version 2 studied
-
-Version 2 read twelve skill packs and merged what each one does better than the rest. Where
-they disagreed, one canonical number won, and it lives in
+and most exact numbers come from twelve open skill packs, merged into
 [`craft-floor.md`](skills/isolatify-design/references/craft-floor.md).
-
-| Source | What was taken |
-|---|---|
-| [Emil Kowalski](https://github.com/emilkowalski/skills) | The motion gate, frequency table, easing tokens, springs, gestures, interruption tests |
-| [Garden — web design engineer](https://github.com/ConardLi/garden-skills/tree/main/skills/web-design-engineer) | The Design Read, five dials, checkpoints, asset protocol, failure catalogue |
-| [AI Design Skills](https://github.com/elayadesign/ai-design-skills) | Landing structure, named text styles, content realism, CTA verbs |
-| [Meng To](https://github.com/mengto/skills) | 3D material and light method, lens maths, performance levers, removal-first audit |
-| [Jakub Krehel](https://github.com/jakubkrehel/skills) | Exact interface values, the state machine, WCAG 2.2 numbers, review procedure |
-| [Tastemaker](https://github.com/Thecsiz/tastemaker) | The craft rule set, the taste ladder, the context ceiling, ranked trade-offs |
-| [Designer Skills](https://github.com/owl-listener/designer-skills) | Token tiers, component specs, icons, localisation, research scripts |
-| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Style recipes, section specs, industry palettes, design dials |
-| [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | The AI-cluster tells, one-bold-move restraint, the two-pass review |
-| [Material 3](https://github.com/hamen/material-3-skill) | Tonal palette derivation, role and pair discipline, elevation and motion tokens |
-| [Impeccable](https://github.com/pbakaus/impeccable) | Four modes, the refuse list, the 40-point rubric, polish triage |
-| [Taste](https://github.com/leonxlnx/taste-skill) | One section per screen, the copy-tell catalogue, the over-correction table |
 
 ---
 
