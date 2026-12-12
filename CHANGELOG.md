@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.0.0 — 2026-12-12
+
+Version 2 studies twelve open skill packs — Emil Kowalski, Garden web-design-engineer,
+AI Design Skills, Meng To, Jakub Krehel, Tastemaker, Designer Skills, UI/UX Pro Max,
+Anthropic frontend-design, Material 3, Impeccable and Taste — and merges what each one
+does better than the rest into this pack.
+
+### Six skills
+
+- `isolatify-design` — the spine, rewritten around a Design Read and five dials, four
+  modes, a context ceiling and the canonical craft floor.
+- `isolatify-motion` — rewritten. The seven-step motion gate comes first, with the
+  frequency table, exact easing tokens, springs, choreography, gestures and the
+  interruption failure table.
+- `isolatify-3d-stage` — rewritten from the metal, wood, paper and cloth recipes, with the
+  lens maths, the scroll tour, the DPR trap and the symptom-to-cause table.
+- `isolatify-critique` — rewritten into four modes: screen review, change review, viewport
+  sweep and accessibility audit, with severity, escalation triggers and the cheaper-fix
+  ladder.
+- `isolatify-system` — new. Tokens, component specs, icons, localisation and governance.
+- `isolatify-copy` — new. Voice, microcopy, landing copy and the tell catalogue.
+
+### New reference files
+
+- `craft-floor.md` — one canonical number per concern, graded law / strong / heuristic.
+  Every other file points here, so two files can no longer disagree.
+- `patterns.md`, `states.md`, `accessibility.md`, `performance.md` in the design skill.
+- `layout.md` replaces `composition.md`; `three-d.md` moves into `isolatify-3d-stage`.
+
+### Behaviour
+
+- The craft floor now has exact numbers for spacing, type, colour, shadow, radius,
+  alignment, density, touch, motion and copy, and a fixed check order.
+- Reviews report a scope and coverage table, cite a location per finding, mark what was
+  not verified, and end in `Block` or `Approve`.
+- Accessibility and reduced motion are graded as law, not preference.
+
 ## 1.2.0 — 2026-12-11
 
 - Install with `npx skills add theisolatifybrand/design-skills`. The skills CLI reads the repo from GitHub.

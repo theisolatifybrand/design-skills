@@ -1,123 +1,220 @@
 # Typography
 
-Type is the fastest way to make a page look designed or generated. A generic sans at
-16/24 with a 48px hero is the signature of a template. A display face set by cap height,
-with real scale contrast, is the signature of an art director.
+This file decides the type system: the faces, the scale, the measure, the spacing inside
+the letters, and the loading that keeps it from moving. Canonical values live in
+`references/craft-floor.md`; this file explains how to apply them and adds the rules that
+only matter for type.
 
-## 1. Roles
+## 1. Two families, chosen for contrast
 
-| Role | Job | Rules |
+- **One display face, one text face.** A third only for code or numerals.
+- **Pair for contrast of kind**, not of mood: serif display over sans text reads as a
+  decision. Two near-identical sans-serifs read as a mistake.
+- **Never use Inter, Roboto, Arial, Helvetica, Open Sans, system-ui or a generic serif as
+  the identity face.** They are the default of every model. If the subject has no
+  typeface, choose one from the subject's world — a ticket, a label, a sign, a book.
+- **Source and self-host**, or load from one foundry with a real licence. Name the face in
+  the brief and say why it belongs to this brand.
+
+| Direction | Display logic | Text logic |
 |---|---|---|
-| Display | Carry the concept. One word or one line, huge. | One family. Tight tracking. Cap height 120–480px on a 1440 frame. |
-| Headline | Section titles | Same family as display, 40–90px cap. |
-| Subhead | Support a headline | Text family, 20–28px, medium weight. |
-| Body | Reading | Text family, 16–19px, 1.5–1.65 line-height, 45–75ch. |
-| Caption / label | Metadata, eyebrows, nav | Text family or mono, 11–14px, tracked +0.06 to +0.14em if uppercase. |
+| Editorial | High-contrast serif, tight tracking, large sizes | Neutral sans or a quiet serif at body size |
+| Industrial | Condensed grotesque, heavy weights | Grotesque or mono for detail |
+| Botanical | Humanist serif, generous ascenders | Airy sans, light tracking |
+| Brutalist | One heavy grotesque, huge, very tight | The same face, small |
+| Cinematic | Wide display, small caps | Small sans, wide tracking |
+| Technical | Grotesque with tabular figures | Mono only for data, never as costume |
+| Luxury | Thin serif or wide sans, wide tracking | Light sans at larger size |
+| Playful | Rounded display, one weight | Friendly sans, normal tracking |
 
-Two families maximum. A third is allowed only for numerals or code.
+## 2. The role scale
 
-## 2. Set display type by cap height
+Five roles, not eight sizes. Every size is a step on one ratio (1.2–1.25). Name roles by
+use, then map them to real rem values.
 
-Font-size is a poor unit for display type because every family has a different cap
-ratio. Measure once, then compute.
+| Role | Size | Line-height | Weight | Tracking | Use |
+|---|---|---|---|---|---|
+| Display | `clamp(2.5rem, 6vw, 4.5rem)` | 1.05–1.1 | 500–700 | −0.02 to −0.04em | Hero, one word, one number |
+| Title | `2.25rem` | 1.1 | 600 | −0.02em | Section opener |
+| Heading | `1.5rem` | 1.2 | 600 | −0.01em | Card or block title |
+| Body | `1rem`–`1.125rem` | 1.5–1.6 | 400 | 0 | Paragraphs, controls |
+| Caption | `0.8125rem` | 1.4 | 400–500 | +0.02em (caps: +0.06em) | Labels, meta, footnotes |
 
-```js
-// once, after fonts load
-const ctx = document.createElement('canvas').getContext('2d');
-ctx.font = '400 100px "YourDisplay"';
-const capRatio = ctx.measureText('H').actualBoundingBoxAscent / 100; // e.g. 0.72
+Product-interface variant: title `1.5rem`/1.2/600, heading `1.125rem`/1.3/600, body
+`1rem`/1.5/400, caption `0.8125rem`/1.4/400. Deep heading levels may share a size when
+weight and colour separate them.
 
-// every display line
-const fontSize = capHeightPx / capRatio;
+- **Size in `rem`**, never `px` in a system. Body floor 16px; 14px only for dense product
+  UI; captions 13px; rarely below 12px.
+- **Inputs render at 16px on mobile** or Safari zooms the page on focus.
+- **Hierarchy is size + weight + colour.** Demote with a weight step and a ~60% text
+  colour; promote with weight and near-black. One weight step (400→500) is emphasis
+  inside a role — not a size change.
+- **Title ÷ body ≥ 2.5×.** Hero 4–6×. Display ceiling 6rem, unless the device is
+  type-as-image, which may reach 40–60% of viewport height.
+
+```css
+:root {
+  --text-display: clamp(2.5rem, 6vw, 4.5rem);
+  --text-title: 2.25rem;
+  --text-heading: 1.5rem;
+  --text-body: 1.0625rem;
+  --text-caption: 0.8125rem;
+  --leading-display: 1.06;
+  --leading-heading: 1.2;
+  --leading-body: 1.55;
+}
 ```
 
-To place a line so its **cap centre** sits on a design y, you also need the distance
-from the top of a 1em line box to the cap top:
+## 3. Line-height
 
-```js
-const m = ctx.measureText('H');
-const ascent = m.fontBoundingBoxAscent, descent = m.fontBoundingBoxDescent;
-const capTop = (fontSize - (ascent + descent)) / 2 + ascent - m.actualBoundingBoxAscent;
-const top = capCentreY - capHeightPx / 2 - capTop;
-```
+- **Unitless only.** `1.55`, never `24px` or `1.5rem`.
+- Display 1.05–1.15, headings 1.2–1.3, body 1.5–1.65, long-form 1.6–1.75.
+- **Any text that wraps to 3+ lines needs ≥ 1.4** — card descriptions, table cells,
+  narrow columns.
+- Serif body text needs slightly more leading than sans at the same size.
+- Never `leading-none` on text that can wrap.
 
-This is what makes a 34px logo and a 480px word land exactly where the design says,
-instead of 6px off because of line-height.
+## 4. Measure and wrapping
 
-## 3. Scale
+- **45–75 characters per line** (~65 ideal). Cap it with `max-width` in `ch`, always.
+  Never over 80ch. Long-form may reach 75ch; UI text stays near 45–60ch.
+- `text-wrap: balance` on headings and short descriptions only. Chromium stops balancing
+  past ~6 lines, so never on paragraphs.
+- `text-wrap: pretty` on paragraphs to avoid orphans.
+- `overflow-wrap: break-word` for IDs, URLs and emails. `white-space: nowrap` on badges
+  and short labels. `text-align: start` in UI, never `justify`.
+- `hyphens: auto` only with a set `lang`, and never in headings.
+- Set `lang` and `dir` on the root, and wrap mixed-direction values in `<bdi>`.
 
-Pick a ratio and stay on it. Display type can jump further than body type.
+## 5. Tracking by size and case
 
-| Ratio | Use | Example steps (px) |
-|---|---|---|
-| 1.125 | Dense UI, dashboards | 16, 18, 20, 23, 26, 29 |
-| 1.25 | Most marketing pages | 16, 20, 25, 31, 39, 49 |
-| 1.333 | Editorial, strong hierarchy | 16, 21, 28, 38, 50, 67 |
-| 1.5 | Posters, launch pages | 16, 24, 36, 54, 81, 122 |
-| Custom | One giant + one small | 14, 16, 480 |
-
-Five sizes maximum. If you need a sixth, the hierarchy is wrong.
-
-## 4. Pairings that work
-
-| Display | Text | Register | Why |
-|---|---|---|---|
-| High-contrast serif (Playfair, Newsreader, Fraunces) | Neutral sans (Inter, Archivo) | Editorial, luxury | The serif carries voice; the sans gets out of the way. |
-| Condensed grotesque (Anton, Oswald, Archivo Narrow) | Serif text (Newsreader, Source Serif) | Sport, food, poster | Condensed caps shout; the serif makes the body readable and human. |
-| Wide geometric sans (Space Grotesk, General Sans) | Same family, lighter | Technical, product | One family, two weights, zero friction. |
-| Mono (JetBrains Mono, IBM Plex Mono) | Grotesque | Technical, dev tools | Mono for data and labels, grotesque for prose. |
-| Humanist serif (Lora, Source Serif) | Humanist sans (Work Sans) | Botanical, wellness | Soft, warm, not clinical. |
-| Heavy display (Archivo Black, Bebas) | Mono | Industrial, brutalist | Weight contrast plus machine detail. |
-
-Rules:
-
-- Contrast in *structure*, not just weight. A condensed display with a wide text face
-  reads as a decision; two neutral sans faces read as an accident.
-- Never pair two display faces. They fight.
-- Test the pairing with the real headline, not "The quick brown fox".
-
-## 5. Tracking and case
-
-| Size / case | Tracking |
+| Case | Tracking |
 |---|---|
-| Display 80px+ | −0.03em to −0.045em |
-| Headline 32–80px | −0.015em to −0.03em |
-| Body 16–19px | 0 |
-| Small caps / uppercase labels | +0.06em to +0.14em |
-| All-caps display | +0.01em to +0.03em (caps already have air) |
+| Display 24px+ | −0.01 to −0.04em |
+| Headings | −0.01 to −0.02em |
+| Body | 0 |
+| Caption, sentence case | +0.01 to +0.02em |
+| Uppercase labels ≤14px | +0.05 to +0.14em |
 
-Uppercase body text is almost always wrong. Uppercase labels are fine when tracked.
+Tracking is a heuristic: report it only where it breaks the project's own scale or makes
+text hard to read. `font-kerning: none` is never a fix.
 
-## 6. Measure and leading
+## 6. Set display type by cap height
 
-- Body measure: 45–75 characters. On a 1440 frame that is roughly 520–720px at 18px.
-- Line-height: 1.5 for UI, 1.6 for marketing body, 1.7 for long reads.
-- Display: 0.9–1.0. Tight leading is what makes big type feel like a block.
-- Never let a paragraph run the full width of a wide viewport. Break it.
+Font-size guessing makes a headline land at 34px instead of 40px. Measure the cap ratio
+once, then solve for the size.
 
-## 7. Optical alignment
+```js
+// capRatio for a face is stable: ascent of "H" over the font size
+const capRatio = measureText('H').actualBoundingBoxAscent / fontSize;
+const fontSize = capHeight / capRatio;          // 34px cap at 0.7 → 48.6px
+```
 
-- Hanging punctuation: pull quotes and opening quotes hang outside the text box.
-- Round letters (O, C, G) overshoot; align by the flat side, not the bounding box.
-- Bullets and icons: align to the cap height, not the line box.
-- Numerals in tables: tabular, right-aligned, same decimal position.
+- Use it whenever the type is the design (a giant word, a headline that must align to a
+  rule or an image edge).
+- Leave `font-optical-sizing: auto` on. Set custom axes (e.g. `"GRAD"`) only when the face
+  exposes them.
+- Set `text-box: trim-both cap alphabetic` in tight buttons and badges so the visual box
+  matches the ink.
 
-## 8. Loading
+## 7. Numerals
 
-- Self-host or embed the exact weights you use. Do not load a whole family.
-- `font-display: block` for display type (a flash of fallback ruins a hero),
-  `swap` for body.
-- Preload the display woff2. Subset to latin if the copy is latin.
-- Wait for `document.fonts.load(...)` and `document.fonts.ready` before drawing text
-  into canvas or measuring cap heights.
-- Match fallback metrics (`size-adjust`, `ascent-override`) so the layout does not jump.
+- `font-variant-numeric: tabular-nums` on timers, counters, prices, scores and any numeric
+  column. Proportional figures in prose.
+- Use `Intl.NumberFormat`, `Intl.DateTimeFormat` and `Intl.PluralRules`. Never
+  `n === 1 ? '' : 's'`.
+- Relative timestamps become absolute after about a week.
+- Axis labels and chart ticks inherit the tabular setting.
 
-## 9. Failures to avoid
+## 8. Truncation
 
-- One family, one weight, five sizes that are all close together.
-- 48px hero on a 1440 screen. It reads as a blog, not a brand.
-- Letter-spacing on body text.
-- Centred paragraphs longer than two lines.
-- Fake small caps (uppercase at 0.8em) instead of real ones.
-- A display face used for body copy because "it looks cool".
-- Text over a busy photo with no scrim, plate or blur behind it.
+```css
+.one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n-lines {
+  display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; overflow: hidden;
+}
+```
+
+- `-webkit-line-clamp` does nothing without `-webkit-box` and `-webkit-box-orient`.
+- **Every truncated value needs a way back:** expand, a detail view, or a tooltip that
+  opens on focus as well as hover. Truncation with no way back is a finding.
+- Ellipsis in a flex child needs `min-width: 0` on the ancestor.
+- Never render `...` or `--` as literal text; use the real value or a real empty state.
+
+## 9. Weight rules
+
+- **400 or heavier below 18px.** 100–300 only at 28px+ and only after a contrast check.
+- Load every face you use. A synthesised bold is a defect, not a shortcut.
+- `font-synthesis: none` on the body hides missing faces by refusing to fake them — use it
+  only when you have loaded the correct weights.
+- Emphasis in UI: one weight step or a colour change, not italic by default.
+
+## 10. Loading without a shift
+
+- Subset to the characters you use, and preload only the display face:
+  `<link rel="preload" as="font" type="font/woff2" href="…" crossorigin>`.
+- `font-display: swap` for text faces, `optional` for a display face that must not flash.
+- **Match the fallback metrics** so the swap does not move the layout:
+
+```css
+@font-face {
+  font-family: "Fallback";
+  src: local("Arial");
+  size-adjust: 96%; ascent-override: 90%; descent-override: 22%;
+}
+```
+
+- Reserve space for anything that loads late. A layout shift after the fonts arrive is a
+  defect, and hiding the text until the font lands is not a fix.
+- Two families means at most four files. Do not ship nine weights to use two.
+
+## 11. Optical alignment
+
+- Mathematical centring is not visual centring. Nudge 1–2px where the eye disagrees.
+- Icon-side padding in a button is 2px less than the text side.
+- Round glyphs (O, C, S) sit 1px below the cap line to look level. Fix asymmetric glyphs
+  in the SVG `viewBox`, not with a transform.
+- Hanging punctuation and bullets hang slightly outside the text box so the ink aligns.
+- `text-underline-position: from-font`, with a real offset, beats a default underline.
+
+## 12. Housekeeping
+
+- Type the characters, do not fake them: `…`, `—`, `–`, curly quotes, `×`, `°`.
+- Use a non-breaking space inside short units and before a lone dash (`10 kg`,
+  `Page 4`), never a run of spaces.
+- Store text in natural case and use `text-transform` only for display.
+- `-webkit-font-smoothing: antialiased` once on the root, never per component.
+- Never `user-select: none` on body text or layout.
+- Style with properties (`font-weight: 650`, `font-variant-numeric`), not with tags.
+
+## 13. Failure list
+
+- Inter, Roboto, Arial or system-ui carrying the brand.
+- Five sizes that are really three, or eight sizes with no ratio.
+- `px` line-height, or `leading-none` on wrapping text.
+- Measure past 80ch, or uncapped paragraphs on a wide screen.
+- Weight 300 at 15px. Synthesised bold. Italic as the only emphasis.
+- `text-wrap: balance` on paragraphs. `text-align: justify` in app UI.
+- Proportional figures in a counter, a price column or a table.
+- Truncation with no way back. Literal `...` in rendered text.
+- Inputs under 16px on mobile.
+- A font swap that moves the layout.
+
+## Check
+
+1. Two families, and neither is a banned identity face. Both loaded at the weights used.
+2. Body ≥ 16px, inputs 16px, captions ≥ 13px, everything in `rem`.
+3. Every size is a step on one ratio; display ÷ body ≥ 2.5×.
+4. Line-heights unitless; every 3+ line block ≥ 1.4.
+5. Measure capped between 45 and 75 characters, checked with real copy.
+6. Tracking negative on display, zero on body, positive on uppercase labels.
+7. Numerals tabular where values change; `Intl` used for numbers and plurals.
+8. Long strings, German and 200% zoom do not break a heading or a card.
+9. Font swap produces no layout shift; fallback metrics set.
+10. Strip the imagery: the type still says what this brand is. If it does not, type was a
+    delivery vehicle, not a decision.
+
+Read `references/craft-floor.md` for the graded values, `references/colour.md` when type
+and surface contrast interact, and `references/qa.md` for the delivery gate.

@@ -1,6 +1,6 @@
 {
   "name": "isolatify",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Design skills that make an AI agent build distinctive, high-craft websites instead of AI slop. It interviews the user first.",
   "author": {
     "name": "Isolatify",
@@ -14,7 +14,7 @@
   "interface": {
     "displayName": "Isolatify Design",
     "shortDescription": "Distinctive, high-craft websites. It asks you first.",
-    "longDescription": "Four design skills for coding agents: art direction, motion, a 3D stage, and a critique pass. The main skill interviews you in three short rounds, blends the other design skills installed on your machine, writes one concept and one device, then builds and checks the result. No generic gradients, no centred hero, no stock slop.",
+    "longDescription": "Six design skills for coding agents: art direction, motion, a 3D stage, a critique pass, a design system, and copy. The main skill interviews you in three short rounds, blends the other design skills installed on your machine, writes one concept and one device, then builds to a canonical craft floor and checks every state, viewport and contrast pair. No generic gradients, no centred hero, no stock slop.",
     "developerName": "Isolatify",
     "category": "Design",
     "capabilities": [],

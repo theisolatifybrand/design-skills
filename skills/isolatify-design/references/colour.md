@@ -1,134 +1,220 @@
 # Colour
 
-Colour is where AI slop is most visible: the indigo-to-violet gradient, the pastel
-blobs, the eight accents, the pure black. A disciplined palette is four tokens and a
-rule about how often the accent may appear.
+This file decides the palette: how it is built, how it is named, how contrast is proven,
+and how dark mode and theming work without a second palette. Canonical values are in
+`references/craft-floor.md`. This file explains the construction that produces them.
 
-## 1. The four tokens
+## 1. A system is ramps, not swatches
 
-| Token | Job | Share of surface |
+- **One neutral, one accent, and 0–4 status ramps** only for states the product renders.
+- The neutral carries 80–90% of the interface. The accent appears on ~5% of pixels.
+- **Every step has a job.** A ramp step nothing uses is deleted, not kept "for later".
+- Eight to ten shades per hue. A single-value accent with no lighter or darker step is not
+  a system. Collapse near-duplicates within **0.02 OKLab ΔE** — keep the one in use, never
+  average two close values into a third.
+
+## 2. Two step models
+
+Pick one and stay on it; the difference is where the solid fill sits.
+
+| Job | Tailwind 50–950 | Radix 1–12 |
 |---|---|---|
-| **Stage** | Background. Sets the room. | 60–80% |
-| **Ink** | Primary text and strokes. | 10–20% |
-| **Accent** | The one thing to see or click. | ~5% |
-| **Muted** | Secondary text, dividers, disabled. | 5–10% |
+| Page or subtle background | 50 | 1–2 |
+| Component background | 100 | 3 |
+| Hover, selected, subtle border | 200 | 4–5 |
+| Border and focus ring | 300 | 6–7 |
+| Hovered border | 400 | 8 |
+| **Solid fill** | **600** | **9** |
+| Fill hover, low-contrast text | 700 | 10 |
+| High-contrast text | 900 | 11–12 |
 
-Add a fifth only for a semantic state (success, warning, error). Never add a sixth
-"for variety".
+- Prefer the Radix model for a new system: it is defined by role, and step 9 is a solid
+  fill in both appearances.
+- **White on a 500 hue usually fails 4.5:1.** That is why the fill sits on 600 (or 9).
+  Green and amber still need measuring — they are the common failures.
 
-## 2. Build the palette from a material
+## 3. Build ramps in OKLCH
 
-Do not pick colours from a colour wheel. Pick them from the thing the brand is about:
-a chilli, a limestone wall, a circuit board, a night sky, a bank vault.
+Never by eye, never in HSL. Use culori, colorjs or chroma.
 
-1. Name the material and its light. "Dried chilli in afternoon sun."
-2. Take the **stage** from the shadow side of the material, not from black.
-3. Take the **ink** from the lit side, not from white.
-4. Take the **accent** from the one saturated detail (the skin, the LED, the leaf).
-5. Take the **muted** by desaturating the ink toward the stage.
-
-Example (hot sauce):
-
-```
-stage  #14120b   near-black with a warm bias
-ink    #eeede8   warm off-white
-accent #e6c254   mustard, from the label print
-muted  #626a8a   slate, for nav and secondary text
-```
-
-Example (private bank):
-
-```
-stage  #0f1216   cold near-black
-ink    #e8e6df   bone
-accent #c8a45c   brass
-muted  #6b7280   graphite
-```
-
-## 3. Contrast
-
-Check the real pairs. These are minimums, not targets.
-
-| Pair | Minimum | Notes |
-|---|---|---|
-| Body text on stage | 4.5:1 | 7:1 for long reads |
-| Large display (24px+ bold / 32px+) | 3:1 | Big type can go lighter |
-| UI borders, icons, focus rings | 3:1 | Focus rings 3:1 against both sides |
-| Accent text on accent fill | 4.5:1 | Test the actual button |
-| Disabled text | exempt | But still legible enough to read |
-
-Tools: compute relative luminance yourself, or use an OKLCH/APCA checker. Do not eyeball
-it on a bright monitor.
-
-## 4. Dark stages
-
-- Light text on dark optically gains weight. Drop body weight one step, or use a
-  slightly dimmer ink (`#eeede8`, not `#ffffff`).
-- Shadows barely read on dark. Use a lighter surface or a 1px inner highlight instead.
-- Keep the accent saturated; it is the only colour the eye can find.
-- Avoid pure black. `#0e0f11`, `#14120b`, `#101418` all read deeper than `#000`.
-- Test on an OLED phone: near-black stages can band. Add 1–2% noise if needed.
-
-## 5. Accent discipline
-
-The accent is a budget, not a mood.
-
-- One accent element per screen. If the CTA and the badge and the link and the icon are
-  all accent, the eye has no path.
-- Use the accent for: the primary action, the current state, the one number that
-  matters, the one word that carries the idea.
-- Do not use the accent for decoration (underlines on every heading, dots on every list).
-- A second colour is allowed only as a **state** colour (hover, error, success), and it
-  should be a variation of the accent, not a new hue.
-
-## 6. Semantic colour
-
-| State | Rule |
+| Property | Rule |
 |---|---|
-| Success | Green that shares the palette's temperature. Not `#00ff00`. |
-| Warning | Amber that is distinct from the accent, or the accent plus an icon. |
-| Error | Red with 4.5:1 on the stage. Never colour alone — add an icon or text. |
-| Focus | 2px ring, 3:1 against the adjacent colours, offset 2px. |
+| Hue | Constant across the ramp |
+| Lightness steps, light end (50–200) | `0.04`–`0.05` L apart |
+| Lightness steps, mid ramp | `0.07`–`0.10` L apart |
+| Adjacent steps | Never closer than `0.03` L |
+| Chroma | Peaks mid-ramp, falls toward both ends |
+| Ends | Stop short of pure black and pure white |
 
-## 7. Gradients
+```css
+/* one accent, one neutral, same hue, hue locked */
+--a-100: oklch(0.96 0.02 42);
+--a-300: oklch(0.86 0.06 42);
+--a-600: oklch(0.58 0.16 42);   /* solid fill */
+--a-900: oklch(0.30 0.09 42);
+--n-50:  oklch(0.98 0.004 42);
+--n-900: oklch(0.22 0.010 42);
+```
 
-A gradient is allowed only when it describes light or material:
+- If a lightness step pushes the colour out of gamut, reduce chroma — do not move the hue.
 
-- a light falloff on a 3D object,
-- a photographic scrim so text stays readable,
-- a metal or glass reflection,
-- a sky.
+## 4. Neutrals
 
-A gradient is not allowed as the brand, as a background "because it looks modern", or
-as a substitute for a decision. If you remove the gradient and the design collapses,
-the design was the gradient.
+- Pure grey is a fine default. Tinting is stylistic: chroma `0.005`–`0.02` at the accent
+  hue, held constant across the ramp.
+- **More neutral steps than accent steps.** A neutral ramp of five steps cannot carry a
+  whole surface ladder.
+- Use a surface ladder, not "white plus #f5f5f5 plus a border": page, raised, sunken,
+  overlay scrim. Three to five steps, each named.
 
-## 8. Material colour vs brand colour
+## 5. Status colours
 
-A photograph or a 3D object brings its own colour. Let it. The interface stays
-disciplined around it:
+- Red danger, amber warning, green success. Blue information only if it is not the accent.
+- **Keep every status hue ≥ 15° from the accent.** A red brand cannot own red danger;
+  give destructive a pattern, icon or wording of its own.
 
-- The bottle is red-orange; the page is near-black and mustard. The object is the
-  colour event.
-- Do not tint the photo to match the palette unless the concept is monochrome.
-- Do not put a coloured object on a coloured stage of the same hue; it disappears.
+## 6. Tokens: two tiers, one word per concept
 
-## 9. Tests
+```css
+:root {
+  /* tier 1 — primitives, never used in a component */
+  --clay-600: oklch(0.58 0.16 42);
+  --sand-50:  oklch(0.98 0.006 42);
 
-- **Grayscale test:** convert the page to grey. Hierarchy must survive. If it does not,
-  you are using colour as the only hierarchy.
-- **Squint test:** blur the page. The accent should still be the first thing you see.
-- **5% test:** the accent should cover roughly 5% of the pixels. More means it is
-  decoration.
-- **Dark room test:** view at low brightness. Does the stage still read as a colour, or
-  as a hole?
+  /* tier 2 — semantic roles, the only names a component may use */
+  --surface-page: var(--sand-50);
+  --surface-raised: oklch(1 0 0);
+  --text-primary: oklch(0.22 0.012 42);
+  --text-secondary: oklch(0.45 0.010 42);
+  --border-subtle: oklch(0.90 0.008 42);
+  --accent-solid: var(--clay-600);
+  --on-accent: oklch(0.99 0 0);
+  --focus-ring: var(--clay-600);
+}
+```
 
-## 10. Failures to avoid
+- **Components only reference the semantic tier.** That seam is what lets a theme repoint
+  without touching a component.
+- **One word per concept:** text, surface, border, accent. Never `fg` beside `fill`,
+  `stroke`, `brand`, or `primary` used as both a colour and a text role in one system.
+- Role inventory: surfaces (page, raised, sunken, scrim) · text (primary, secondary,
+  disabled, inverse, on-accent) · borders (subtle, default, strong, focus ring, separator) ·
+  accent (subtle, border, solid, solid-hover, text) · status × the same four.
+- Never a hue-named semantic token (`--color-primary` beside `--color-text-primary`), and
+  never a border token used in `color:`.
 
-- Indigo/violet gradient hero.
-- Pastel blobs behind a product screenshot.
-- Eight accents, one per feature icon.
-- Pure black background with pure white text and a `#3b82f6` button.
-- Accent used for headings, links, buttons, badges and icons at once.
-- Low-contrast grey-on-grey "elegance" that fails 4.5:1.
-- Colour as the only signal for state (red/green dots with no label).
+## 7. Contrast is measured on the rendered pair
+
+Measure what is actually behind the text — the card, the scrim, the photograph, the alpha
+layer — not the declared pair.
+
+| Check | Ratio |
+|---|---|
+| Body text | 4.5:1 |
+| Large text: 24px, or 18.67px bold | 3:1 |
+| UI borders, icons, focus ring, chart lines | 3:1 |
+| AAA body | 7:1 |
+| Disabled text, logos | Exempt — but aim for Lc 30 anyway |
+
+APCA reference, for perceptual read: Lc 75 body · 60 labels · 45 large text and fine icons ·
+30 solid icons and UI · 15 dividers.
+
+- **Fix contrast on lightness only.** Moving the hue is a palette change, not a fix.
+- A mid-lightness background caps everything: at L≈0.75 even black reaches only about
+  Lc 60. Change the surface, or move the text to a darker surface.
+- The WCAG neutral crossover is about 56% OKLCH L. Above it, use dark text; below it, light.
+- Text on an alpha layer or over a photograph needs a scrim or a measured backdrop.
+
+```css
+@media (hover: hover) {
+  .card:hover { background: color-mix(in oklch, var(--text-primary) 6%, var(--surface-page)); }
+}
+```
+
+## 8. Balance and emphasis
+
+- **~60% neutral / 30% secondary / 10% accent.** One accent, reserved for the primary
+  action and true interaction.
+- **One filled primary action per view.** Colour goes on the background, not the label:
+  accent text on a neutral button reads as a link.
+- Two accents competing above the fold means one of them is wrong.
+
+## 9. Dark mode is a role swap, not an inversion
+
+- Swap the roles, then **lower accent chroma a step or two** — the same chroma on
+  near-black reads as neon.
+- Widen the dark end of the neutral ramp: dark surfaces need more separation than light
+  ones, because depth shadows disappear.
+- **Re-measure every pair.** APCA scores mirrored pairs differently, and a pair that
+  passed in light can fail in dark.
+- **One switching mechanism:** `prefers-color-scheme` alone, or a `.dark` class plus
+  `color-scheme`, or `light-dark()`. Never a media query for some tokens and a class for
+  others.
+- Set `color-scheme: light dark` so form controls and scrollbars follow.
+
+## 10. Tonal derivation, when the brand needs a full ladder
+
+One seed hue, five tonal palettes, sixteen stops — the fastest route to a coherent palette
+that is not "brand colour plus grey".
+
+Stops: `0 10 20 25 30 35 40 50 60 70 80 90 95 98 99 100`.
+
+| Role | Light | Dark |
+|---|---|---|
+| accent / on-accent | P40 / P100 | P80 / P20 |
+| accent-container / on- | P90 / P10 | P30 / P90 |
+| surface / on-surface | N98 / N10 | N6 / N90 |
+| surface-container / low / lowest | N94 / N96 / N100 | N12 / N10 / N4 |
+| surface-container high / highest | N92 / N90 | N17 / N22 |
+| outline / outline-variant | NV50 / NV80 | NV60 / NV30 |
+
+- Legal pairs only: `X` with `on-X`, `X-container` with `on-X-container`, `surface*` with
+  `on-surface` or `on-surface-variant`. Never a pair outside the set.
+- Dividers use `outline-variant`; interactive borders use `outline`.
+- Borrow the role discipline and the tonal maths. Do not borrow the purple baseline, the
+  Roboto identity, or pill buttons everywhere — that reads as an Android app.
+- `@material/material-color-utilities` can compute this: `themeFromSourceColor(...)`, or
+  `new SchemeContent(Hct.fromInt(seed), isDark, contrast)`.
+
+## 11. Gradients and wide gamut
+
+- Default to `in oklab`. Use `in oklch` when a two-hue gradient goes grey in the middle.
+- Name what the gradient is made of. A decorative wash is a tell.
+- No gradient text as emphasis. Use weight or size.
+- P3 colours: declare the sRGB value first, then the vivid one inside
+  `@media (color-gamut: p3)`. Never ship a P3 value with no fallback.
+
+## 12. Audit procedure
+
+Grep every literal colour (hex, `rgb()`, `hsl()`, `oklch()`, SVG `fill`, chart config,
+email), sort by perceived lightness per hue family, collapse duplicates within ΔE 0.02,
+assign each survivor a role, count the ramps. **Report the inventory before you change
+anything**, then map primitives to semantics and delete what has no role.
+
+## 13. Failure list
+
+- Pure `#000` on pure `#fff` with no relationship to the palette; eight accents.
+- White text on a 500-step fill, or a "contrast fix" that changes the hue.
+- Status hue within 15° of the accent.
+- A dark ramp that is the light ramp reversed.
+- Two theme mechanisms in one codebase.
+- Colour as the only carrier of meaning.
+- Raw hex in a component where a token exists, or a primitive used directly.
+- A gradient used as decoration with no material reason.
+
+## Check
+
+1. One neutral, one accent, and no status ramp the product never renders.
+2. Every ramp built in OKLCH with constant hue and steps of 0.03 L or more.
+3. Solid fills on step 600 (or 9), and measured with white text.
+4. Every text pair measured on the rendered background: 4.5:1, 3:1 large, 3:1 UI.
+5. Components use only semantic tokens; primitives never appear in a component.
+6. One word per concept across the whole system; no hue-named roles.
+7. One filled primary action per view; accent on ≤ 10% of the surface.
+8. Dark mode swaps roles, lowers accent chroma, and re-measures every pair.
+9. One theme-switching mechanism, with `color-scheme` set.
+10. Gradients in `oklab`, P3 values with an sRGB fallback.
+
+Values are graded in `references/craft-floor.md`. Type and colour interact through size
+and weight — see `references/typography.md`. State colours are specified in
+`references/states.md`.

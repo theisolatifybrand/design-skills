@@ -22,11 +22,13 @@
 ## Design Skills
 
 Design Skills is a design skill pack for AI coding agents — Claude Code, Codex, Cursor,
-Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more.
+Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more. Six skills, forty reference
+files, one craft floor.
 
 The agent runs a short interview with you first: your business, your assets, what you love
 and what you hate. Then it reads the other design skills installed on your machine, blends
-them, writes one concept and one direction, and builds the page.
+them, writes one concept and one direction, and builds the page. Before it ships, it checks
+every state, viewport and contrast pair against exact numbers.
 
 No centred hero over a stock gradient. No three feature cards with rounded icon tiles. No
 Inter for everything. No fake brand called *Nova*.
@@ -55,7 +57,7 @@ npx skills add theisolatifybrand/design-skills
 ```
 
 The [skills CLI](https://github.com/vercel-labs/skills) reads this repo from GitHub. It finds
-all four skills, asks which agents you want, and links them into their folders. Restart your
+all six skills, asks which agents you want, and links them into their folders. Restart your
 agent, then ask:
 
 ```
@@ -68,13 +70,13 @@ Pick skills, agents or scope:
 npx skills add theisolatifybrand/design-skills --all                    # every agent, no prompts
 npx skills add theisolatifybrand/design-skills -g                       # every project on this machine
 npx skills add theisolatifybrand/design-skills --skill isolatify-design # the main skill only
-npx skills add theisolatifybrand/design-skills --list                   # show the four skills
+npx skills add theisolatifybrand/design-skills --list                   # show the six skills
 ```
 
 <details>
 <summary><b>Install into every agent folder at once (optional)</b></summary>
 
-This repo also ships a small Node installer. It writes the four skills into the agent
+This repo also ships a small Node installer. It writes the six skills into the agent
 folders you choose. It runs straight from GitHub, so nothing is published to npm.
 
 ```bash
@@ -211,13 +213,15 @@ key, it asks first. This pack is the spine; the others are ingredients.
 | **isolatify-design** | The main skill. Interview, blend, concept, device, type system, palette, composition, copy, QA. Ships eleven reference files. | Any page, site or brand-surface request |
 | **isolatify-motion** | Writes the motion spec before any animation: one moment, one proof, easing, reduced-motion path. | Scroll effects, reveals, transitions |
 | **isolatify-3d-stage** | One object, real material, real light, a still fallback. Lathe maths, transmission, alpha labels, shadow. | Three.js, R3F, WebGL product stages |
-| **isolatify-critique** | The craft floor as a checklist, with a taste ladder and a findings format ranked P0–P3. | "Review this", "does this look good", final pass |
+| **isolatify-critique** | The craft floor as a checklist, with a taste ladder and a findings format ranked P0–P3. Four modes: screen review, change review, viewport sweep, accessibility audit. | "Review this", "does this look good", final pass |
+| **isolatify-system** | Tokens in three tiers, the eight-section component spec, icons, localisation weight limits, and governance. | Design systems, tokens, theming, "make it consistent" |
+| **isolatify-copy** | Voice, microcopy, landing copy and the tell catalogue. A fact beats an adjective. | Headlines, errors, empty states, "this sounds like AI" |
 
 ## FAQ
 
 **My agent did not ask me any questions.**
 Restart the agent after the install, and name the skill in your prompt. Check that
-`npx skills add theisolatifybrand/design-skills --list` finds the four skills, and that the
+`npx skills add theisolatifybrand/design-skills --list` finds the six skills, and that the
 folder matches your tool in the table above.
 
 **Does it work with my agent?**
@@ -230,7 +234,7 @@ No. The pack is plain Markdown. If a blended skill needs a service, the agent as
 first.
 
 **Will it overwrite the skills I already have?**
-No. It writes its own four folders and skips copies that already exist. Your other skills
+No. It writes its own six folders and skips copies that already exist. Your other skills
 are read, not changed.
 
 **Can I use it with a real brand and real assets?**
@@ -250,9 +254,29 @@ npx skills remove isolatify-design   # remove the main skill
 ```
 
 **Can I read the source?**
-Yes. Every skill is a `SKILL.md` with reference files, in [`skills/`](skills). The
-conversation-first workflow is inspired by [Taste Skill](https://github.com/Leonxlnx/taste-skill)
-and [Impeccable](https://github.com/pbakaus/impeccable).
+Yes. Every skill is a `SKILL.md` with reference files, in [`skills/`](skills). The craft floor
+and most exact numbers come from twelve open skill packs, credited below.
+
+## What version 2 studied
+
+Version 2 read twelve skill packs and merged what each one does better than the rest. Where
+they disagreed, one canonical number won, and it lives in
+[`craft-floor.md`](skills/isolatify-design/references/craft-floor.md).
+
+| Source | What was taken |
+|---|---|
+| [Emil Kowalski](https://github.com/emilkowalski/skills) | The motion gate, frequency table, easing tokens, springs, gestures, interruption tests |
+| [Garden — web design engineer](https://github.com/ConardLi/garden-skills/tree/main/skills/web-design-engineer) | The Design Read, five dials, checkpoints, asset protocol, failure catalogue |
+| [AI Design Skills](https://github.com/elayadesign/ai-design-skills) | Landing structure, named text styles, content realism, CTA verbs |
+| [Meng To](https://github.com/mengto/skills) | 3D material and light method, lens maths, performance levers, removal-first audit |
+| [Jakub Krehel](https://github.com/jakubkrehel/skills) | Exact interface values, the state machine, WCAG 2.2 numbers, review procedure |
+| [Tastemaker](https://github.com/Thecsiz/tastemaker) | The craft rule set, the taste ladder, the context ceiling, ranked trade-offs |
+| [Designer Skills](https://github.com/owl-listener/designer-skills) | Token tiers, component specs, icons, localisation, research scripts |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Style recipes, section specs, industry palettes, design dials |
+| [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | The AI-cluster tells, one-bold-move restraint, the two-pass review |
+| [Material 3](https://github.com/hamen/material-3-skill) | Tonal palette derivation, role and pair discipline, elevation and motion tokens |
+| [Impeccable](https://github.com/pbakaus/impeccable) | Four modes, the refuse list, the 40-point rubric, polish triage |
+| [Taste](https://github.com/leonxlnx/taste-skill) | One section per screen, the copy-tell catalogue, the over-correction table |
 
 ---
 

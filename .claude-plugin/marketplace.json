@@ -7,14 +7,16 @@
   "plugins": [
     {
       "name": "isolatify",
-      "description": "Design skills that make an AI agent build distinctive, high-craft websites instead of AI slop. Interviews the user, blends the other skills on the machine, forces one concept and one device, and gates the result on craft.",
-      "version": "1.2.0",
+      "description": "Six design skills that make an AI agent build distinctive, high-craft websites and product UI instead of AI slop. Interviews the user, blends the other skills on the machine, forces one concept and one device, and gates the result on a canonical craft floor.",
+      "version": "2.0.0",
       "source": "./",
       "skills": [
         "./skills/isolatify-design",
         "./skills/isolatify-motion",
         "./skills/isolatify-3d-stage",
-        "./skills/isolatify-critique"
+        "./skills/isolatify-critique",
+        "./skills/isolatify-system",
+        "./skills/isolatify-copy"
       ],
       "author": {
         "name": "Isolatify"
