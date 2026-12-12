@@ -1,280 +1,106 @@
 ---
 name: isolatify-critique
-description: "Review a page, screen or interface against the pack's craft floor and taste ladder, then name the few fixes that matter. Use when the user says 'review this', 'critique this page', 'does this look good', 'art-direct this', 'audit my UI', 'why does this feel cheap', 'is this AI slop', or asks for a final pass on a landing page, dashboard, app screen or design system. Runs four review modes: a screen review over seven ordered domains, a change review scoped to a diff or branch, a viewport sweep that finds broken layouts, and an accessibility audit against WCAG 2.2 numbers. Outputs a stated scope and coverage table, one findings table with severity, location, before, after and why, a verification list that marks what was not checked, and a Block or Approve verdict. Read-only unless fixes are also asked for."
+description: "Review an existing interface, page, component, design system, screenshot, or change for usability, visual craft, accessibility, and consistency. Use when asked to critique, audit, verify, compare, or explain what feels wrong. Establishes scope, gathers appropriate evidence, distinguishes requirements from heuristics, ranks concrete findings, and clearly marks what was not verified. Read-only unless fixes are also requested."
 license: MIT
-compatibility: "Any agent that reads SKILL.md. No runtime dependency. Screenshots, a URL, a repo or code are all reviewable input."
+compatibility: "Any agent that reads SKILL.md. Screenshots, URLs, repositories, and source code are reviewable input."
 metadata:
-  version: "2.0.1"
+  version: "3.0.0"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---
 
 # Isolatify Critique
 
-Taste is the act of deciding. The opposite of taste is not ugliness — it is a design with
-no decisions in it: the default, the template, the safe choice that offends no one and
-says nothing.
+A useful critique explains what a person can or cannot do, understand, trust, or perceive—and points to evidence. It is not a contest of personal preferences or a search for a predetermined number of defects.
 
-This skill judges two things, in this order:
+Review the artifact against its purpose, users, brand, platform, accessibility target, and project conventions. Use the applicable `../isolatify-design/references/craft-floor.md` guidance to distinguish standards and constraints from heuristics. Treat visual distinctiveness as contextual: familiar patterns may be right; novel patterns may be right when their purpose and usability are clear.
 
-1. **Craft** — measurable. Spacing, type, colour, layout, states, accessibility, motion.
-2. **Taste** — judgement. Point of view, character, conviction, fit to context.
+## 1. Set scope and evidence
 
-Craft is the floor. A page with sloppy craft cannot claim taste, no matter how good the
-idea. A page with tight craft and no idea is competent and forgettable, and that is a
-finding too.
+Identify the inspected artifact (route, screen, component, file, diff, or capture), the user's goal if known, and what evidence is available. Inspect the repository's tokens and conventions when reviewing code. Use the project, prompt, and supplied assets before asking questions. Ask a concise clarification only if the evaluation depends on missing context.
 
-The pack's canonical numbers live in `isolatify-design`. Quote them; never approximate
-them. If a number is not in the pack's craft floor, it is a preference, and preferences are
-not findings.
+Choose a review depth that matches the request:
 
----
+| Review | Good for | Evidence examples |
+|---|---|---|
+| **Screen/flow critique** | Hierarchy, comprehension, affordances, states | Rendered screens, task path, component states |
+| **Change review** | Regressions and quality of a specific diff | Diff, related components, tests, rendered result |
+| **Viewport/responsive review** | Reflow, wrapping, clipping, interaction changes | Relevant widths, zoom, long/missing content |
+| **Accessibility review** | Specific WCAG criteria and barriers | Keyboard path, semantics, contrast, screen-reader/browser evidence as available |
 
-## 0. The stance
+Do not silently claim to have reviewed more than the supplied or inspected scope. Source-only inspection can identify source issues; it cannot prove the rendered experience. A screenshot can show visual behavior but not prove the full keyboard or screen-reader path.
 
-Five rules. They decide what gets reported at all.
+## 2. Review dimensions
 
-1. **A finding needs a failure you can show.** Not a value you would have chosen. A
-   deliberate, consistent convention — no shadows anywhere, press scale 0.95 everywhere —
-   is a preference. The same detail done two ways inside one project *is* a finding.
-2. **Not verified is not a finding.** A source-only claim never becomes a rendering claim.
-   If you did not open it, run it or look at it, write `Not verified` and stop.
-3. **Reviews are read-only.** Do not edit, refactor or "quickly fix" while reviewing. Fixes
-   need a second ask. When they come, apply the cheaper fix first (section 4).
-4. **Prefer the cheaper fix.** Delete → platform → reuse tokens → correct the value → add a
-   token, wrapper or ARIA attribute. An "After" that adds a wrapper where a deletion would
-   do is itself a finding.
-5. **A clean review is a valid result.** "No findings" and "everything survived" are real
-   answers. Never invent a finding to look useful, and never pad a review to a round number.
+Use only the dimensions relevant to the artifact. For a broad review, consider:
 
-One more habit: **the one-second test** before any analysis. What does this make you feel
-in the first second? Could you name the product from this view alone? Does it feel made by
-someone, or assembled from defaults? Write that read down. The rest of the review explains
-it.
+1. **Task and hierarchy:** Is the main job understandable and is the next action discoverable?
+2. **Content and language:** Are terms, instructions, proof, and errors clear and truthful?
+3. **Layout and responsive behavior:** Do grouping, alignment, density, and content adaptation hold up?
+4. **Typography and color:** Are reading, hierarchy, contrast, and semantic roles appropriate?
+5. **Interaction and states:** Are affordances, feedback, recovery, and state changes understandable?
+6. **Accessibility:** Which applicable requirements or user needs were checked, and how?
+7. **Visual craft and motion:** Do material, depth, icons, transitions, and animation serve this context?
 
----
+Do not force all dimensions into a small component review. Do not use numeric taste/slop scores unless the user explicitly requests a rubric-based score; if scoring, define criteria, evidence, and limits.
 
-## 1. Ask first
+## 3. Classify findings accurately
 
-Two questions, then judge:
-
-1. **What is it meant to do, and for whom?** The ceiling depends on it.
-2. **What should I look at hardest?** The whole page, one screen, the type, the motion, the
-   accessibility, the diff.
-
-Defaults when the user does not answer: whole surface at its intended viewport, craft
-before taste, seven domains in order, no fixes. Do not ask for permission to be honest.
-
----
-
-## 2. Scope and coverage
-
-Never review "the site" if the surface is bigger than one sitting. Resolve the scope out
-loud, and name what is excluded.
-
-| Do | Why |
+| Kind | How to report |
 |---|---|
-| Narrow to one complete flow when the surface is large | A flow has a beginning and an end, so completeness is testable |
-| Name the artifact: route, file, PR, branch range, screenshot set | Every finding will cite a location inside it |
-| Recon the stack first: tokens, components, libraries, `CONTRIBUTING`, `AGENTS`, `CLAUDE`, Storybook, ADRs | A project convention beats a generic rule |
-| State which of those you found and which you did not | Missing convention docs change what counts as a finding |
-| Include the narrow, empty, loading and error states | The happy path is the least interesting screen |
-| Write the excluded list | A reviewer who hides coverage gaps cannot be trusted on the rest |
+| **Verified requirement failure** | Name the applicable criterion, level/source, location, evidence, and impact. |
+| **Project inconsistency** | Cite the established token/component/convention and the inconsistent instance. |
+| **Usability or content issue** | Describe the task impact and the observable interaction or text. |
+| **Heuristic / recommendation** | Label it as a recommendation, explain why it may help this audience, and preserve alternatives. |
+| **Not verified** | State what could not be checked; do not present it as a pass or defect. |
 
-Output a coverage table before the findings. One row per domain, the evidence you
-inspected, and either a result or `Not reviewed`.
+Use a severity scale only to help prioritize, not to exaggerate:
 
-```
-| Domain | Evidence inspected | Result |
-|---|---|---|
-| Accessibility | src/**/*.tsx, keyboard walk, axe run | 3 findings |
-| Layout | 1440, 768, 390, 320 | pass |
-| Writing | all rendered strings | 1 finding |
-| Typography | computed styles, 6 screens | pass |
-| Colour | rendered pairs, contrast run | 1 finding |
-| UI polish | 6 screens, 4 states | 2 findings |
-| Motion | 3 interactions, reduced-motion run | Not reviewed |
-```
+- **High:** a critical task is blocked or seriously misleading, a serious safety/data/accessibility risk exists, or a verified requirement is violated.
+- **Medium:** the issue materially impairs comprehension, efficiency, recovery, or consistency.
+- **Low:** localized refinement with limited user impact.
 
-A missing domain is `Not reviewed`, never recreated from memory. `Approve` can never cover
-an uninspected domain.
+Severity depends on context and reach. A visual preference alone is not a high-severity issue. Do not invent findings to fill a quota.
 
----
+## 4. Findings format
 
-## 3. Read the context, then the ladder
+For each concrete issue, include:
 
-Two sentences on what this is, who arrives, the register, the stakes. Then name the
-**mode** and the **ceiling**:
-
-| Mode | The person is | Ceiling |
-|---|---|---|
-| **Persuade** | Deciding whether to act | Convicted |
-| **Operate** | Completing a task | Coherent |
-| **Read** | Understanding something | Coherent |
-| **Experience** | Inside the work | Convicted |
-
-Chasing distinctiveness on a checkout is a lapse. Stalling at competent on a hero is also a
-lapse. Grade against the ceiling, never against your favourite style. The ladder, the
-scores and the grades are in `references/rubric.md`.
-
----
-
-## 4. The seven domains, in order
-
-Foundations first, polish last. Otherwise a beautiful hero hides a broken keyboard path.
-
-| # | Domain | The question | Owner detail |
-|---|---|---|---|
-| 1 | **Accessibility** | Can everyone reach and understand it? | `references/accessibility-audit.md` |
-| 2 | **Layout** | Does it hold at every width, with real content? | `references/viewport-audit.md` |
-| 3 | **Writing** | Does every string do a job in one voice? | `references/craft-review.md` |
-| 4 | **Typography** | Is type the first material, or a default? | `references/craft-review.md` |
-| 5 | **Colour** | Are the pairs measured and the roles honest? | `references/craft-review.md` |
-| 6 | **UI polish** | Do radius, depth, icons and states agree? | `references/craft-review.md` |
-| 7 | **Motion** | Is there one authored moment, and does it survive interruption? | `references/craft-review.md` |
-
-Routing rule: one owner per symptom. Contrast is *measured* under colour and *required*
-under accessibility — report it once, under the domain that owns the criterion, and say
-which rule it breaks.
-
-The cheaper-fix ladder, the evidence rule and the forbidden-finding list are in
-`references/craft-review.md`. Read it before writing a findings table.
-
----
-
-## 5. Severity and the cap
-
-Three levels, mapped to the rubric's four when you score:
-
-| Level | Means | Rubric |
-|---|---|---|
-| **HIGH** | Blocks a task, misleads, hides content, risks data loss, or fails a law | P0–P1 |
-| **MEDIUM** | Harms comprehension, efficiency, adaptability or consistency | P2 |
-| **LOW** | Polish. A person would notice only next to better work | P3 |
-
-Rank inside a level by **reach**: a token or shared-component fix outranks the same symptom
-in one leaf.
-
-**Cap: 15 findings.** Merge one root cause into one finding with every location listed. If
-the surface has more than 15, report the 15 with the widest reach and say what was left.
-
-**Cap-exempt: these are HIGH on sight and always reported,** however small the surface:
-
-1. No accessible name on an interactive element.
-2. No visible focus indicator.
-3. A pointer-only path with no keyboard equivalent.
-4. Motion that ignores `prefers-reduced-motion`.
-5. Content clipped, overlapping or unreachable at 320px or at 200% zoom.
-6. A failing contrast pair on text or on UI boundaries.
-7. Meaning carried by colour alone.
-8. A destructive action with no confirm, undo or distinct treatment.
-9. Truncation with no way back to the full value.
-10. Content hidden past a scroll edge or behind an uncued disclosure.
-11. An error message that names no recovery.
-12. A semantic colour used against its meaning (red for success, green for delete).
-13. A state change carried by motion alone.
-
-A blocker on a minor screen is still a blocker. Never average it down.
-
----
-
-## 6. The findings format
-
-One table. One row per finding. No prose duplicates.
-
-```
-| Severity | Domain | Location | Before | After | Why |
-|---|---|---|---|---|---|
-| HIGH | Accessibility | src/header.tsx:44 | Icon-only menu button with no name | `aria-label="Open menu"` | Screen readers announce "button" |
-| MEDIUM | Typography | index.css:12 | Body 14px, measure 96ch | 16px, max 65ch | Reading at that width loses the line |
-| LOW | UI polish | card.tsx:8 | One 12px radius on every size | 8 control / 16 card / 24 panel | Flat radius reads as a template |
+```text
+Severity · Domain · Location
+Observed: <what the artifact actually does>
+Impact: <who/what is affected and how>
+Recommendation: <smallest useful change, or options if trade-offs exist>
+Evidence: <render, test, code line, criterion, or “not verified”>
 ```
 
-Rules:
+Combine repeated symptoms when one shared cause explains them. Cite `path:line` for code or route/viewport/state for visual findings. Keep recommendations in the project's conventions. For a read-only request, do not edit; if implementation is also requested, fix in-scope findings and rerun appropriate checks.
 
-- **Before** shows the current implementation, quoted or measured. **After** is the smallest
-  correct change, in the project's own system. **Why** is the consequence, in one clause.
-- Cite `path:line` for code, a route plus viewport for a screen, a timestamp for a
-  recording. A runtime claim needs a rendered look or it becomes `Not verified`.
-- Merge duplicates. Six instances of one hardcoded hex is one finding with six locations.
-- No vibes-only rows. "Feels busy" is not a row; "six accents compete, so the CTA cannot
-  lead" is.
-- Do not grade a design down for being expressive. Maximalism and minimalism both pass if
-  they committed.
+## 5. Verification and verdict
 
----
+State the scope and methods used. Report checks as **Verified**, **Not verified**, or **Issue**. Relevant checks may include:
 
-## 7. Four modes
+- rendered review at supported sizes and meaningful breakpoint transitions;
+- realistic, long, missing, empty, error, and loading content where reachable;
+- keyboard navigation, visible focus, names, state exposure, and recovery;
+- contrast measurement against applicable criteria;
+- reduced-motion behavior when motion is present;
+- relevant tests/build/lint and runtime console checks.
 
-| Mode | When | Reference |
-|---|---|---|
-| **Screen review** | A page, screen or flow to judge on craft and taste | `references/craft-review.md` |
-| **Change review** | A PR, branch, range or uncommitted work to judge against its intent | `references/craft-review.md` |
-| **Viewport sweep** | Something works on one width and breaks on another | `references/viewport-audit.md` |
-| **Accessibility audit** | A WCAG pass, a compliance question, an assistive-tech report | `references/accessibility-audit.md` |
+Use **Block** only when the reviewed scope has a confirmed critical barrier, serious risk, or verified applicable requirement failure. Use **Approve for the stated scope** when no blocking issues were found in the evidence gathered. If meaningful checks were unavailable, report **Limited review** rather than implying comprehensive approval. A clean craft review does not establish conversion, product value, or full accessibility conformance.
 
-A change review resolves its target explicitly — PR, branch, range, or branch range plus
-uncommitted work. Never silently pick `HEAD~1..HEAD`. Expand the diff to its blast radius:
-one hop of consumers, a second hop only for tokens, themes or primitives, five consumers
-maximum, and state the cutoff. Read the removed side of the diff for signals the change
-deleted. Classify every finding `Introduced`, `Regression` or `Pre-existing` by cause, not
-by location. Look for the *incomplete* change: a new variant missing states, a new string
-missing from the catalogue, a new component with no empty or error state, a control added
-to one sibling only. Never mutate the working tree.
+## 6. Report
 
----
+Keep the report proportional:
 
-## 8. The output contract
+1. **Scope and evidence** — artifact and methods.
+2. **Prioritized findings** — concrete, located, and evidence-backed.
+3. **Not verified** — important gaps in coverage.
+4. **Verdict or next step** — qualified to the scope.
 
-Deliver in this order:
+Reference files offer detailed methods. Read them only when relevant:
 
-1. **Scope** — what was reviewed, at which routes and widths, with what excluded.
-2. **Coverage table** — one row per domain, with evidence and result or `Not reviewed`.
-3. **Findings table** — severity, domain, location, before, after, why. Capped at 15, with
-   the cap-exempt blockers always included.
-4. **What holds** — two or three strengths, each named as a decision, not as praise.
-5. **Verification list** — every command, interaction or width you actually ran, with the
-   observed result. Anything not run goes here as `Not verified`, in the same list.
-6. **Verdict** — `Block` or `Approve`, plus one line of reasoning.
-
-`Approve` is earned. It cannot cover a domain you did not inspect, a state you did not
-reach, or a claim you did not verify. When the work is good and thin, say
-`Approve — thin coverage, motion not reviewed`.
-
-If the user asked for a score, add the rubric result from `references/rubric.md`: the
-Nielsen total out of 40 with its band, the rung reached against the ceiling, and the grade
-(Tasteful / Competent / Unrealized). A score without the findings that earn it is not a
-score.
-
----
-
-## 9. Voice
-
-- **Decisive.** "This is anonymous" beats "this could maybe feel more distinctive".
-- **Specific and quantified.** "Six accents compete, so the CTA cannot lead" beats "the
-  colour feels busy".
-- **Generous about strengths.** A critique that only finds gaps is not a taste read.
-- **Honest about context.** If a gap comes from a deadline or a stakeholder, say so, and
-  keep it out of the findings table.
-- **Stay in the lane.** A usability bug gets named and handed off, not re-litigated.
-- **No persona voice, no emoji, no exclamation marks.** The work is the subject.
-
-Every positive verdict carries the caveat: this judges craft and taste. It does not prove
-the thing works, that anyone wants it, or that it was worth building.
-
----
-
-## 10. Reference files
-
-| File | Use for |
-|---|---|
-| `references/craft-review.md` | The ordered procedure per domain, evidence, cheaper fixes, change reviews, non-findings |
-| `references/rubric.md` | Nielsen 0–40 with bands, P0–P3, the taste ladder, the five-dimension critique, conflicts and defended breaks |
-| `references/viewport-audit.md` | The width matrix, the 40px sweep, broken vs awkward, repair-never-redesign |
-| `references/accessibility-audit.md` | The POUR walk, the criterion-to-number table, keyboard, forms, announcements, the severity ladder |
-
-Companion skills: `isolatify-design` for the build standard, `isolatify-motion` for motion
-values, `isolatify-system` for token and component findings, `isolatify-copy` for the words.
-
-Do not open with "Done" or "Looks good". State the scope, then the findings, then the
-verdict.
+- `references/rubric.md` — taste/craft assessment and context trade-offs.
+- `references/accessibility-audit.md` — criterion-led accessibility review.
+- `references/viewport-audit.md` — responsive and content stress cases.
+- `references/craft-review.md` — visual craft and source review.

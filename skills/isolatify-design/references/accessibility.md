@@ -1,205 +1,67 @@
 # Accessibility
 
-This file decides the access floor: which criterion applies, what the number is, and what
-the correct implementation looks like. It is the only file that blocks a delivery on its own.
+Check accessibility against the relevant user needs, platform behavior, product requirements, and cited standards. This guide is practical implementation guidance, not a complete audit or legal certification. Classify findings as an applicable requirement, project constraint, or usability recommendation; check the success criterion's scope, conformance level, and exceptions before calling something a failure.
 
-Craft values a reviewer also needs (spacing, radius, type) live in `craft-floor.md`. Here the
-numbers are legal floors, not taste.
+For a broader review, use `../../isolatify-critique/references/accessibility-audit.md`. The design-skill craft-floor reference summarizes key WCAG 2.2 criteria and caveats.
 
-## The criteria, with numbers
+## 1. Semantics and operation
 
-| WCAG 2.2 | Requirement | Number |
-|---|---|---|
-| **1.4.3** Contrast, text | Body text against its rendered background | **4.5:1** |
-| **1.4.3** Contrast, large text | 24px, or 18.67px at bold weight | **3:1** |
-| **1.4.11** Non-text contrast | Borders, icons, focus rings, chart lines, control boundaries | **3:1** |
-| **1.4.4** Resize text | Text scales to 200% with no loss of content | 200% |
-| **1.4.10** Reflow | No horizontal scroll at 320px CSS width | 320px |
-| **2.4.11** Focus not obscured | A focused element is never covered by sticky chrome | header height in `scroll-padding-block-start` |
-| **2.4.13** Focus appearance (AAA) | 2px solid perimeter, 3:1 against adjacent colours | 2px / 3:1 |
-| **2.5.8** Target size (AA) | 24×24px, or 24px circle spacing between neighbours | 24px |
-| **2.5.5** Target size (AAA) | Touch targets | **44×44px** |
-| **2.5.7** Dragging | Every drag has a single-pointer alternative | a button path |
-| **2.5.1** Pointer gestures | Multipoint gestures have a single-pointer path | a button path |
-| **2.2.2** Pause, stop, hide | Motion or auto-updating content over 5s gets a pause | 5s |
-| **1.4.1** Use of colour | Colour is never the only carrier of meaning | icon, label or underline |
-| **1.3.1** Info and relationships | Heading order, landmarks, lists, tables with headers | semantic elements |
+- Prefer native HTML controls when they match the interaction: links for navigation, buttons for actions, labels associated with form fields, and appropriate headings and lists. Custom controls may be appropriate, but must expose their name, role, state, and behavior to assistive technology.
+- Check that controls have accessible names and that visible labels are represented in those names. Give decorative images empty alt text; provide useful alternatives for informative or functional images.
+- Test the relevant interaction with a keyboard. Follow the expected keyboard pattern for the component type; don't assume every control uses the same keys. Ensure focus is visible, order is understandable, and dialogs or other layers manage and restore focus appropriately.
+- Do not rely on color, position, sound, or motion alone when conveying essential meaning or state.
+- Ensure users can identify errors and recover without losing entered data. Choose confirmation, review, reversibility, or undo according to the action's consequences; confirmation is not required for every destructive-looking action.
 
-Aim 44×44 for touch and 40×40 for desktop pointer. The 24px AA floor only passes its spacing
-test when two small targets keep 24px of clear circle between them; a 20px target needs 4px
-of gap and is still a compromise.
+## 2. Contrast and color
 
-Measure the **rendered** pair: the actual colour behind the text after alpha, scrim, gradient
-or image. Disabled text and logos are exempt from 1.4.3; placeholders are not, and should
-reach 3:1 at least.
+Measure rendered foreground and background colors, including transparency and overlays. Identify applicable exceptions and text classification before reporting:
 
-## Native first
+- WCAG 2.2 SC 1.4.3 (AA): generally 4.5:1 for normal text and 3:1 for large text (at least 24 CSS px regular or about 18.66 CSS px bold); criterion exceptions apply.
+- SC 1.4.6 (AAA): generally 7:1 for normal text and 4.5:1 for large text; criterion exceptions apply.
+- SC 1.4.11 (AA): 3:1 for visual information necessary to identify UI components/states and meaningful graphical objects against adjacent colors; exceptions apply. This does not make every decorative boundary or chart element subject to the same threshold.
+- SC 1.4.1 requires color not be the only visual means of conveying information, indicating an action, prompting a response, or distinguishing an element.
 
-| Need | Use | Never |
-|---|---|---|
-| An action | `<button type="button">` | `<div onClick>`, `<a href="#">` |
-| Navigation | `<a href>` | `<span role="link">` |
-| A field | `<input>` with a `<label>` | a styled div with `contenteditable` |
-| A dialog | `<dialog>` + `showModal()` | a portal div with `aria-modal` and no inert |
-| A disclosure | `<details>`/`<summary>`, or a button with `aria-expanded` | a click handler on an icon with no state |
-| A list of things | `<ul>` / `<ol>` | a stack of divs with dashes |
+A color tool can help identify a failing pair but cannot establish full-page conformance on its own. See `colour.md` for palette and measurement guidance.
 
-Native elements carry keyboard, focus, form and screen-reader behaviour for free. Add ARIA
-only where the platform has no equivalent, and remove it when you replace a native element
-by mistake. A wrong `role` is worse than no role.
+## 3. Focus, keyboard, and layers
 
-## Focus
+Provide a visible focus indication for keyboard users (WCAG 2.4.7 AA). Under SC 2.4.11 AA, author-created content must not entirely obscure the focused component. A particular ring width, offset, or color is an implementation choice; verify that it remains visible against its actual backgrounds and in forced-colors mode where relevant.
 
-- Style `:focus-visible`, not `:focus`. The mouse user does not need a ring; the keyboard user
-  cannot work without one.
-- Keep the browser ring when you can. If you replace it: 2px perimeter, 2px offset, **3:1**
-  against every colour it crosses, and it must survive on top of an image or a filled button.
-- Never `outline: none` without a verified replacement.
-- `:focus-within` on composite wrappers, so a card holding the focused control shows it.
-- `forced-colors: active` must keep a visible edge. A shadow ring needs
-  `border: 1px solid transparent` underneath so the system colour paints one.
-- Never move focus during an animation callback. Move it after the state is true.
-- Scrolling a focused element into view must clear sticky headers: `scroll-padding-block-start`
-  equals the header height on the scrolling container.
+Test the expected keyboard behavior for each component: tab sequence, activation keys, arrow navigation, Escape behavior, focus entry/return, and traps as applicable. Use the component's platform convention rather than a one-size-fits-all key table. Provide a bypass mechanism for repeated blocks when required by SC 2.4.1.
 
-## Keyboard
+Native `<dialog>` can support modal behavior, but still verify naming, initial focus, close behavior, and focus return in target browsers. Custom dialogs and menus need equivalent semantics and interaction handling. Do not hide a closing layer in a way that leaves focus or pointer input blocked.
 
-| Element | Keys |
-|---|---|
-| Every control | Enter or Space activates. Tab reaches it. |
-| Tabs, menus, toolbars, radio groups, segmented controls | Roving tabindex: one Tab stop, arrows move inside, Home/End jump |
-| Combobox with a listbox | `aria-activedescendant` on the input, arrows move the active option |
-| Dialog | Tab is trapped inside, Escape closes, focus returns to the trigger |
-| Popover, menu, drawer | Escape closes the last opened layer only |
-| Scroll container with no focusable child | `tabindex="0"` and `role="region"` with a name |
-| Skip link | First focusable element, targets `<main id="main">` |
-| SPA route change | `document.title` updates, focus moves to the `<h1>` or `<main>` |
-| Page that opens with a modal | Focus lands inside; the background is inert |
+## 4. Forms and content
 
-Rules: only `tabindex="0"` and `tabindex="-1"`, never a positive value. Visual order equals
-DOM order — no `order`, `row-reverse` or grid placement that reorders focus. Every pointer
-path has a keyboard path, including drag, swipe, resize and paint.
+- Give fields persistent accessible labels; placeholder text is not a robust substitute. Associate instructions and errors programmatically where useful.
+- Identify errors in text and provide a useful correction path when one is known. Preserve entered values when validation fails.
+- Use appropriate input types, autocomplete, and input modes to support browsers and assistive technology.
+- Ensure text can be resized to 200% without loss of content or functionality (SC 1.4.4). Check reflow at 320 CSS px width for SC 1.4.10; exceptions exist for content that requires two-dimensional layout.
+- A 16px input size can prevent automatic zoom in some mobile browsers, but it is a compatibility/usability technique, not a WCAG minimum.
+- Use headings, landmarks, and document structure to support navigation. Verify the actual screen-reader experience when the review claims it.
 
-## Overlays
+## 5. Targets, gestures, motion, and time
 
-```html
-<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
-  <h2 id="confirm-title">Delete “Q3 report”?</h2>
-  <p id="confirm-body">The report and its 12 versions are removed. This cannot be undone.</p>
-  <button type="button" autofocus>Keep report</button>
-  <button type="button">Delete report</button>
-</dialog>
-```
+WCAG 2.2 SC 2.5.8 (AA) generally requires pointer targets of at least 24×24 CSS px or sufficient spacing, with exceptions. SC 2.5.5 (AAA) generally uses 44×44 CSS px, also with exceptions. Larger targets are often beneficial, especially for touch, but name the level and exceptions when reporting conformance.
 
-```js
-dialog.showModal(); // background inert, Escape handled, focus moved inside
-```
+Check SC 2.5.1 for multipoint or path-based gestures and SC 2.5.7 for dragging movements; provide an applicable single-pointer alternative. A keyboard alternative is a separate operability concern and should be tested when relevant.
 
-- Prefer `<dialog>` and `showModal()`. It gives you inert background, Escape and focus.
-- A custom overlay needs `role="dialog"`, `aria-modal="true"`, a name via `aria-labelledby`,
-  and `inert` on everything outside the portal.
-- Focus the first control, except in a destructive confirm: focus the least destructive action.
-- Return focus to the element that opened it, on close.
-- `overscroll-behavior: contain` so the page behind does not scroll.
-- An overlay that closes must never leave the page blocked: the backdrop gets
-  `pointer-events: none` as soon as the close starts.
+Respect the user's reduced-motion preference and preserve essential meaning and controls without nonessential movement. WCAG includes specific criteria, including 2.2.2 (A) for certain moving, blinking, or scrolling content and 2.3.3 (AAA) for interaction-triggered animation; it does not require all animation to stop for every user or situation. Provide pause/stop controls when the applicable criterion or product need calls for them.
 
-## Forms
+## 6. Review and report
 
-- Every input has a `<label for>` or a wrapping label. **A placeholder is never a label.**
-  Label and control share one hit target.
-- Correct `type`, `name`, `autocomplete` and `inputmode`. A phone field gets
-  `inputmode="tel"`; an email gets `autocomplete="email"`.
-- Never block paste. Never disable the submit button until the form is valid; validate on
-  submit, then keep the button live and explain the failure.
-- A failing field gets `aria-invalid="true"` and `aria-describedby` pointing at its message.
-  Focus moves to the first invalid field after submit.
-- Keep every entered value when validation fails. Losing a form is a data-loss bug.
-- Inputs render at **16px** on mobile or Safari zooms the page.
-- Errors are instructions next to the field: "Choose a password with at least 8 characters".
-  Never "Invalid input". Never "Oops".
-- Multi-error submit: an error summary at the top, focusable, each item linking to its field,
-  plus the inline messages.
-- An unsaved-changes guard on close. A password-manager-friendly form: real inputs, real
-  names, no custom widget pretending to be one.
-
-## Names
-
-- An icon-only control needs `aria-label` naming the action: "Delete project", not "Trash".
-- The visible label text must appear inside the accessible name. "Save draft" stays "Save
-  draft", not "Submit form".
-- Decorative images get `alt=""`. Informative images describe the meaning, not the pixels.
-  Functional images describe the action ("Search", not "magnifying glass").
-- Decorative layers get `aria-hidden="true"` and `pointer-events: none`, never on an ancestor
-  of a focusable element.
-- One `<main>` per page. Headings descend; a heading describes its section.
-- Alt text by purpose: **decorative** empty, **informative** the meaning, **functional** the
-  action, **complex** a short description plus a longer text nearby.
-
-## Announcements
-
-| Situation | Mechanism |
-|---|---|
-| A field error tied to the field | `aria-describedby` on the input |
-| A status update with no focus change ("Saved") | `role="status"`, polite |
-| An urgent unrequested error | `role="alert"`, used sparingly |
-| A toast with an action, or an error | No auto-dismiss, and a close button |
-| A busy region | `aria-busy="true"` on the region while it loads |
-
-Mount the empty live region **before** you put text in it. A region created with its text
-already inside is often not announced. Never announce success with `assertive`.
-
-## Reduced motion
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
-
-Keep outside the block: opacity fades under about 150ms, spinners, the brief press scale, and
-any state change that would otherwise be invisible. Replace travel with a cross-fade, kill
-parallax, kill autoplay, stop idle loops, and render the final state of any scroll-driven
-scene. The content and the meaning must survive at motion zero.
-
-## The escalation list
-
-These are always **HIGH**, always fixed before delivery, and never averaged down because the
-surface is minor.
-
-1. No accessible name on a control or a link.
-2. No visible focus indicator.
-3. A pointer-only path: drag, hover-only menu, swipe-only action.
-4. Motion that ignores `prefers-reduced-motion`.
-5. Clipped or unreachable content at 320px or at 200% zoom.
-6. A failing contrast pair, text or non-text.
-7. Meaning carried by colour alone.
-8. A destructive action with no confirm, undo or distinct treatment.
-9. Truncation with no way back to the value.
-10. Content hidden past a scroll edge or behind an uncued disclosure.
-11. An error message that names no recovery.
-12. A status colour used against its meaning.
-13. A state change carried by motion alone.
-14. A form that loses the user's input on failure.
+1. Identify the page, flow, component, user needs, and claimed WCAG level, if any.
+2. Check relevant states and input methods using the evidence available: rendered views, keyboard, assistive technology, source, automated checks, and manual measurements.
+3. Cite the specific criterion, scope, location, evidence, and impact for a verified requirement failure.
+4. Label recommendations as recommendations, not WCAG failures. Distinguish automated results from manual review.
+5. Record untested states, browsers, themes, or assistive technologies as not verified. A limited check is not a conformance claim.
 
 ## Check
 
-1. Every text pair on the rendered background measured: 4.5:1 body, 3:1 large.
-2. Every border, icon and focus ring measured at 3:1.
-3. Tab through the whole page: every stop visible, in reading order, no trap outside a dialog.
-4. Escape closes the last layer; focus returns to the trigger.
-5. A dialog, drawer or menu opened with the keyboard alone, used and closed.
-6. Every drag or swipe has a visible button alternative.
-7. 320px and 200% zoom: no horizontal scroll, no clipped control, no obscured focus target.
-8. Every input has a real label, a 16px mobile size, and a message tied by
-   `aria-describedby`.
-9. Submit a failing form: focus lands on the first error, values are kept, the summary works.
-10. The live region exists before its text, and success is never `assertive`.
-11. Reduced motion renders the final state, with no travel animation and no autoplay.
-12. The escalation list has been read against the actual page, and each item is either fixed
-    or reported as not checked.
+1. Are the relevant user needs and applicable criteria in scope identified?
+2. Are the names, roles, states, focus, and keyboard behavior understandable and operable?
+3. Are applicable contrast pairs and non-color cues verified on the rendered interface?
+4. Can the user resize and reflow content as required, and use alternate gesture paths where applicable?
+5. Are forms and errors understandable, recoverable, and data-preserving?
+6. Are motion and time-based behaviors appropriate to the user's preferences and applicable criteria?
+7. Does the report separate verified requirements, project rules, recommendations, and unverified areas?

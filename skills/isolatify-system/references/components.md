@@ -1,181 +1,99 @@
 # Components
 
-This file decides what a component spec must contain before a component is allowed into a
-system: the eight sections, the state matrix, the rules for variants, and the path for
-changing a component people already use. Values come from
-`../../isolatify-design/references/craft-floor.md`.
+A component spec makes a reusable part easier to build and maintain. Scale documentation to the component's reuse, complexity, risk, and team workflow. A one-off element does not need a library-level specification.
 
-## 1. The eight sections
+## 1. A useful specification
 
-Every component is documented in this order. Skip a section and the component is not done.
+Use the parts that clarify implementation:
 
-| # | Section | Must answer |
-|---|---|---|
-| 1 | **Overview** | What it is for, and what it is *not* for |
-| 2 | **Anatomy** | Every part, named, required or optional |
-| 3 | **Variants** | Size, emphasis, layout — and why each exists |
-| 4 | **Props API** | Name, type, default, description, required |
-| 5 | **States** | Every state the code can reach, visual and behavioural |
-| 6 | **Behaviour** | Interaction, animation, responsive rules, edge cases |
-| 7 | **Accessibility** | Role, keyboard, screen reader, focus management |
-| 8 | **Usage** | Do and don't, content rules, related components |
+| Topic | Useful questions |
+|---|---|
+| Purpose | What task does it support? What is out of scope? |
+| Anatomy | Which parts are required, optional, or conditional? |
+| Variants | Which real use cases justify a variant? |
+| API | What props, events, defaults, and controlled/uncontrolled behavior apply? |
+| States | Which states are reachable and relevant? |
+| Behavior | How do pointer, keyboard, touch, and responsive behavior work? |
+| Accessibility | What semantics, names, focus behavior, and announcements are needed? |
+| Content | What should labels, errors, and empty content communicate? |
+| Usage | When should this component be used, and what alternatives fit? |
+| Evidence | What was tested, and what remains unverified? |
 
-Specify behaviour, not appearance. A screenshot is not a spec: it cannot say what happens on
-Enter, in a loading state, or with a 64-character label.
+For interactive controls, specify what happens—not only what a screenshot looks like. Include code examples or visual states when they answer a real implementation question.
 
-## 2. A filled example
+## 2. Example: a button spec
 
-```
-Button
+This is illustrative. Adapt sizes, variants, and behavior to the product and applicable platform or accessibility requirements.
 
-Overview
-  Use for an action that changes state. Not for navigation — use a link.
-  One solid button per view.
+```text
+Purpose
+  Performs an action; use a link for navigation unless the platform or application pattern says otherwise.
 
 Anatomy
-  [container] > [icon?] [label] [spinner?]
-  Icon optional, label required, spinner replaces the icon while loading.
+  Button container; optional leading/trailing icon; visible label.
 
 Variants
-  emphasis: solid | outline | ghost | danger
-  size: sm 32px | md 40px | lg 48px
-  icon: none | leading | trailing | icon-only
+  Add emphasis or destructive variants only when they represent distinct action roles.
 
-Props API
-  variant    "solid" | "outline" | "ghost" | "danger"   default "solid"   required
-  size       "sm" | "md" | "lg"                          default "md"
-  loading    boolean                                     default false
-  disabled   boolean                                     default false
-  icon       ReactNode                                   optional
-  type       "button" | "submit"                         default "button"
+API
+  Define type, disabled/loading behavior, and any icon slots needed by the implementation.
 
 States
-  default, hover (hover-capable only), focus-visible, active (scale 0.96, 150ms),
-  disabled, loading, success (brief, optional), error (only for submit failures)
-  Loading keeps the label and blocks the second click; it never resizes the button.
+  Default, focus-visible, active, disabled, loading, and any product-specific states.
+  Hover only where supported by the input method.
 
-Behaviour
-  Press feedback on pointer-down, not on release. Width follows the label; no fixed width.
-  Full width only in a narrow form. Never wrap the label; truncate the accessible name never.
+Behavior
+  Keep action feedback clear and prevent unintended duplicate submissions where relevant.
+  Avoid layout shifts if label or progress content changes.
 
 Accessibility
-  <button>. Icon-only needs aria-label naming the action. Focus ring 2px + 2px offset at
-  3:1. Focus is not moved on success. Disabled uses the native attribute, not aria-disabled,
-  unless the control must stay focusable to explain why.
-
-Usage
-  Do: "Publish", "Delete project". Don't: "Submit", "OK", "Click here".
+  Use the appropriate native or semantic control, provide a visible focus indicator,
+  and ensure the accessible name communicates the action. Icon-only controls need a name.
 ```
 
-## 3. Variants, sizes and states are three axes
+The product may use different labels, sizes, emphasis, or state treatment. Do not truncate an accessible name or silently hide the action's meaning.
 
-- **Variant** is a design decision the product makes: solid, outline, ghost, danger.
-- **Size** is a density decision: sm, md, lg. Three is enough; a fourth needs a reason.
-- **State** is a runtime fact: hover, focus, disabled, loading, error.
+## 3. Variants, sizes, and states
 
-Do not encode a state as a variant (`variant="disabled"`). Do not encode a variant as a prop
-that only changes one colour. If two variants differ by one token, they are one variant and
-two tokens.
+Variants represent meaningful product distinctions; sizes represent layout or density needs; states represent runtime conditions. Keep axes distinct when it improves clarity, but do not create a variant or prop for every styling difference. Remove options that have no real use case.
 
-Three candidates on one axis is the exploration rule: build three positions on the same axis
-(structure, density or emphasis), name them for the direction (`Quiet`, `Editorial`, `Dense`),
-show the trade-offs, and promote one.
+For complex components, a state matrix can document only relevant combinations:
 
-## 4. The state matrix
+| State | Visible treatment | Behavior / evidence |
+|---|---|---|
+| Focus-visible |  |  |
+| Loading |  |  |
+| Disabled |  |  |
+| Error or success |  |  |
 
-For every control, fill this grid. A cell that is not specified is a bug waiting for a
-screenshot.
+A complete cross-product of states is usually unnecessary. Account for overlaps only where they can occur and affect behavior. Ensure visual state matches the actual application state.
 
-| State | Background | Text | Border | Shadow | Icon |
-|---|---|---|---|---|---|
-| Default | | | | | |
-| Hover (hover-capable only) | | | | | |
-| Focus-visible | | | | | |
-| Active / pressed | | | | | |
-| Selected / checked | | | | | |
-| Expanded | | | | | |
-| Disabled | | | | | |
-| Loading | | | | | |
-| Error | | | | | |
-| Success | | | | | |
-| Read-only | | | | | |
+## 4. Data views
 
-Priority when two states overlap:
-`disabled > loading > active > focus > hover > default`.
+Depending on what the view owns, consider loading, empty, filtered-empty, error, partial, stale, permission-limited, and unusually large data. Specify a state only when the component or its parent is responsible for it.
 
-Rules:
+- Empty content should orient the person and provide a next step when one exists.
+- Loading feedback should reflect real work; a skeleton is useful when it preserves a meaningful layout.
+- Errors should explain the problem and offer recovery where possible.
+- Partial data should communicate relevant gaps without hiding available results.
+- Large-data strategies such as pagination or virtualization should follow observed data volume and performance needs.
 
-- Hover styles sit behind `@media (hover: hover)`. Touch devices latch `:hover`.
-- Focus is `:focus-visible`, never removed without a replacement, always at 3:1.
-- Press feedback is a small scale (0.96) over about 150ms, `:not(:disabled)` only.
-- Loading must not change the component's size.
-- Disabled is the native attribute unless the control must stay focusable to explain itself.
-- Every animated state change leaves a static cue, so the state is readable without motion.
+## 5. Documentation and composition
 
-## 5. Data views
+Choose an order that makes the component easy for the team to find and use; a shared index can help a larger library. A component page may include purpose, anatomy, examples, behavior, accessibility, and related patterns. Keep documentation synchronized with implementation.
 
-Any component that renders fetched data also owns these states:
+Composition depends on the design system. Components may use nested components when ownership and styling remain clear. Prefer semantic tokens when a system has them; a justified one-off value is better than a misleading token. Page-level layout, density, color theme, or type may be inherited, exposed through supported variants, or owned locally depending on the architecture.
 
-| State | Must show |
-|---|---|
-| Loading | A skeleton shaped like the real layout, not a spinner in the middle |
-| Empty (first run) | What this is, and one action to start |
-| Empty (filtered) | The query that returned nothing, and the exit |
-| Error | What failed, and the recovery next to it |
-| Partial | What loaded, what is still pending |
-| Stale / refetching | A quiet indicator that does not clear the old data |
-| One item | No plural logic crashing, no "1 items" |
-| Long set | Pagination or virtualisation, tested with 1,000 rows |
-| Permission denied | What is missing, and who can grant it |
+## 6. Evolving a component
 
-A state the code cannot reach is not a state. List it as missing; do not build a branch no
-data can produce.
-
-## 6. Documentation page
-
-Each component page follows the same order: problem, solution, anatomy, variants, behaviour,
-good and bad examples, accessibility, related patterns. Each pattern page follows: problem,
-solution, anatomy, variants, behaviour, good and bad examples, accessibility, related.
-
-A foundations page follows: purpose, principles, rules, examples, exceptions.
-
-One page per component, reachable from one index. A component with no page does not exist.
-
-## 7. Changing a component in use
-
-People already depend on it. Change it in this order:
-
-1. **Add.** A new prop, a new variant, a new slot. Additive changes are safe.
-2. **Alias.** Point the old name at the new one. Nothing breaks.
-3. **Deprecate.** Mark it in the docs and in code, name the replacement, name the removal
-   version. A deprecation without a forward pointer is a deletion.
-4. **Migrate.** One consumer at a time, with a before and after you can look at. A codemod
-   where the change is mechanical.
-5. **Remove.** Only after the deprecation window the governance file states, in its own
-   release.
-
-Never migrate and redesign in the same change. Refinement preserves; a redesign replaces.
-
-## 8. Composition rules
-
-- A component may contain other components. It may not restyle them; it passes props.
-- Nested radius is `inner = outer − padding`. Past 24px padding, treat the layers as
-  separate surfaces with their own radius token.
-- Spacing inside a component comes from the spacing scale. A wrapper that only adds a gap is
-  a missing layout primitive.
-- A component reads semantic tokens only. A component token is for values that must change
-  with that component's variant, not for convenience.
-- The component never decides page-level density, colour theme or font family. It inherits.
+Consider compatibility with existing consumers. Additive API changes can be lower risk, but are not automatically safe; aliases, deprecation, migration, and removal depend on the project's versioning and release policy. For broad migrations, identify consumers and provide tests, codemods, or staged changes as useful. Separate migration from redesign when that makes risk easier to manage, or combine them when a clear test plan exists.
 
 ## Check
 
-1. Every component has all eight sections, in order.
-2. Every variant exists for a reason you can say in one sentence.
-3. The state matrix is filled, and every state is reachable from the code.
-4. Hover is gated on a hover-capable pointer; focus is visible at 3:1.
-5. Loading does not resize the component; error names the recovery.
-6. Data views cover loading, empty, error, partial and the long set.
-7. The props API names every prop's type, default and required flag.
-8. Icon-only controls have an `aria-label` that names the action.
-9. Every component has a documentation page in the standard order.
-10. Every deprecation names a replacement and a removal version.
+1. Is the spec proportional to the component's reuse, complexity, and risk?
+2. Are variants and states tied to real uses and reachable behavior?
+3. Are semantics, keyboard/focus, accessible naming, and input behavior addressed where applicable?
+4. Do content and data states help people continue or recover?
+5. Does the documentation match the implementation and project conventions?
+6. Are compatibility and testing needs clear for changes to a shared component?
+7. Are untested behaviors identified instead of implied to have passed?

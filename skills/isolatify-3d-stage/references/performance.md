@@ -1,133 +1,65 @@
-# Performance
+# 3D-stage performance
 
-This file decides how many pixels, textures and frames the stage may spend, and how to find
-what is costing them. There is no universal triangle budget. There is a measured budget on a
-named device.
+There is no universal triangle, draw-call, texture, DPR, or frame-time budget. Choose a budget for the product's target devices, scene, and interaction; measure rather than assuming desktop behavior represents a phone. The Three.js examples below describe common implementation concerns, not fixed requirements.
 
-## Record, do not guess
+## 1. Measure the relevant cost
 
-Keep these per chapter and per viewport:
+Depending on the problem, inspect draw calls, geometry, texture allocation, shader compilation, frame-time distribution, JavaScript work, network transfer, or memory over repeated mount/unmount. A full performance report need not collect every metric for a small change. Median and tail frame times can reveal hitches that an average hides.
 
-| Metric | Why |
-|---|---|
-| Draw calls | The usual cause of a stutter that survives every shader fix |
-| Triangles | Only matters after draw calls and fill rate |
-| Textures and GPU texture estimate | The silent allocation |
-| Programs (compiled shaders) | First-click hitches |
-| Median and p95 frame time | p95 is what the user feels |
-| JS heap trend | Leaks from disposed-then-retained assets |
-| Transfer bytes and long tasks | The load, not the frame |
+At 60Hz, a frame is about 16.7ms; at 120Hz, about 8.3ms for the full page and renderer. These figures help explain a budget, but the right target depends on the experience, device, and other work sharing the frame.
 
-Frame budget: 16.7ms at 60Hz, 8ms at 120Hz.
+## 2. Resolution and post-processing
 
-## dpr, and the composer trap
+Rendering at a higher pixel ratio increases pixel work and memory; 2× each dimension means about 4× the pixel count. Use the effective ratio set on the renderer when calculating sizes. Keep renderer, composer, render targets, and sampling uniforms consistent with whether their dimensions are logical or backing-buffer pixels.
 
-```
-renderer.setPixelRatio(ratio);
-renderer.setSize(w, h, false);       // CSS owns the size
-composer.setPixelRatio(ratio);
-composer.setSize(w, h);              // logical px, not backing px
+Example Three.js pattern when CSS owns display size:
+
+```js
+renderer.setPixelRatio(pixelRatio);
+renderer.setSize(width, height, false);
+composer.setSize(width, height); // confirm the library's expected sizing contract
 ```
 
-- Passing doubled dimensions to a composer at dpr 2 allocates **4×** the pixels.
-- Full-resolution depth and normal targets at physical pixels; AO and bloom at deliberate
-  fractions.
-- Set sampling uniforms to the size actually sampled.
-- Explicit "200%" means ratio 2 regardless of device. "Auto" means
-  `min(devicePixelRatio, 2)`.
-- Step dpr down by 0.25 when a 60-frame average exceeds 26ms, floor at 1.
+Do not assume this snippet applies to every composer or post-processing API. Cap or adapt pixel ratio based on measured quality and performance, not a universal value. Lower-resolution post passes can reduce cost, but may affect quality; compare the result.
 
-## Texture memory
+## 3. Texture and loading costs
 
-- A 4096² RGBA8 texture with full mips is about **85.3MiB** of GPU memory before driver
-  overhead. A small compressed download can still be a large allocation.
-- KTX2 or Basis cuts GPU storage; anisotropy helps grazing angles, not missing detail.
-- Pad and bleed atlas cells across mips, or the edges fringe.
-- DOM `loading="lazy"` does **not** schedule WebGL texture requests.
+Uncompressed textures can use far more GPU memory than their transfer size suggests. For example, a 4096 × 4096 RGBA8 image uses about 64 MiB for one base level; full mip chains add roughly one third (about 85 MiB), before implementation and driver overhead. Compression, mipmaps, anisotropic filtering, atlases, and texture dimensions all involve trade-offs; inspect quality and GPU support.
 
-## Profile levers, in order
+Lazy loading of DOM images does not automatically control WebGL texture loading. Stage asset requests according to the renderer and route. A poster or still can preserve useful page content while the scene loads, when that suits the experience. Dispose resources that are no longer used when the lifecycle and shared ownership permit it.
 
-| Lever | What a win here proves |
+## 4. Profile one lever at a time
+
+Potential levers include pixel ratio, post-processing resolution, shadows, transparency/overdraw, scene visibility, level of detail, shader complexity, update frequency, and application scripting. Change one likely cause and compare under the same conditions. If a GPU setting does not improve frame time, investigate CPU work, layout, raycasting, loading, or memory instead.
+
+For important assets, a lower-detail proxy can make progressive loading possible. Keep the subject legible in a fallback, but choose responsive framing and size according to design intent rather than a blanket prohibition.
+
+## 5. Lifecycle and pointer sizing
+
+Pause or reduce nonessential loops when the page is hidden, offscreen, or static if doing so matches the experience; preserve correct time and state on resume. Use the project's resize mechanism to keep the renderer aligned with its actual container. Avoid repeated render loops and resource leaks across navigation.
+
+Pointer input is normally measured in CSS pixels; backing-buffer and shader sampling calculations may use physical pixels. Transform coordinates deliberately, especially when DPR, zoom, or render-target sizes change.
+
+## 6. Troubleshooting notes
+
+These implementation-specific examples may help when diagnosing Three.js scenes; verify against the installed Three.js version and pipeline:
+
+| Symptom | Possible cause to investigate |
 |---|---|
-| dpr | Fill rate |
-| Post-processing | Per-pixel cost |
-| Shadows | Second render pass and resolution |
-| Transparent atmosphere or particles | Overdraw |
-| Hide chapter groups | Draw calls |
-| Swap LODs | Geometry and vertex cost |
-| Basic materials | Shader cost |
+| Metal looks flat or environment intensity seems ineffective | Confirm how the installed version uses `material.envMap`, `scene.environment`, and environment intensity |
+| A custom `onBeforeCompile` variant is not reused correctly | Inspect the material's program cache key and uniform ownership |
+| GLSL compilation fails after adding a comment | Check whether JavaScript template-string contents use valid GLSL comment syntax |
+| First interaction stutters | Shader compilation, lazy assets, or other first-use work may need staging or prewarming |
+| Re-entry leaks memory | Inspect renderer targets, materials, textures, and shared-resource disposal |
+| Shadows or environment disappear between render passes | Check clear behavior, layers, and shadow-map update settings |
 
-If none of these moves the frame time, the cost is scripting, layout or raycasting, not the
-GPU.
-
-## Startup
-
-1. Hero geometry first. A coarse proxy until the detailed asset lands.
-2. Defer interiors and secondary chapters.
-3. Use workers for procedural bakes.
-4. Prewarm shader variants.
-5. Dispose superseded textures explicitly.
-6. Show a stage-coloured poster, never a blank canvas.
-
-## Retina and pointer
-
-- Pointer coordinates are CSS pixels. Custom hit targets are physical pixels.
-- Sampling uniforms use the sampled texture size, not the canvas size.
-- Do not infer dpr from `window.devicePixelRatio` alone on a zoomed page; read the ratio the
-  renderer was given.
-
-## Symptom to cause
-
-Keep the symptom as the label. It is how you search.
-
-| Symptom | Cause |
-|---|---|
-| Metal looks like grey plastic, `envMapIntensity` does nothing | On r163+ it only applies with `material.envMap`; with `scene.environment` use `scene.environmentIntensity` |
-| Patina looks like camouflage | One big fbm field; multiply a large region mask by fine fbm (~70 cycles/unit) and dust, wear it off bevels |
-| `onBeforeCompile` silently ignored on the second finish | Missing `customProgramCacheKey`; uniforms must sit on the material, not the mesh |
-| The mesh draws nothing after adding a shader comment | A `//` comment inside GLSL in a JS template string; use `/* */` |
-| Bump relief stronger far away, gone in macro | `perturbNormalArb` normalises derivatives; use un-normalised Mikkelsen with height in world units |
-| Half-float bake resolves to blocky tiles | MSAA it, `samples: 0` on the target |
-| Fringe fibres vanish, or a black fringe appears | `alphaTest` cuts below 0.5; use `alphaToCoverage` with `alphaTest: 0`, and give the depth material its own map |
-| Lifted object renders black | Lights are layer-filtered; `light.layers.enable(1)` |
-| Room disappears when the piece appears | `scene.background` re-clears on the second render; `setClearColor` plus `autoClear = false` |
-| Ghost shadow of a piece that moved layer | `shadowMap.autoUpdate = false` with `needsUpdate` on change |
-| Shader hitch on first click | Draw both light states once at load |
-| Blurred edge band missing on Safari | `ctx.filter` unreliable; draw the shape 20000px away with `shadowOffsetX = -20000` |
-
-## Mobile re-composition
-
-Mobile is not a smaller desktop. Choose one, and say which:
-
-| Reduction | What the user loses |
-|---|---|
-| Shorter tour, fewer keyframes | Some camera moves; the product still turns |
-| Cheaper material (drop one transmission, drop the depth pass) | Refraction detail |
-| Lower dpr floor | Sharpness on high-density screens |
-| The still only | Motion, not the product |
-
-The still is a legitimate mobile answer. A stuttering stage is not.
-
-## Failure modes
-
-- **Context lost** (`webglcontextlost`): show the still, do not attempt a silent rebuild loop.
-- **Sustained slowness on a real device**: step down dpr, then post, then shadows, then the
-  tour length. Never lower the size of the object to fit the budget.
-- **Long first frame**: the poster was missing, or the shader variants were not prewarmed.
-- **Leak after re-entry**: textures and targets kept across a route change.
-
-Do not conclude that the stage is fast because it is fast on your machine.
+Treat these as hypotheses; capture a trace or isolate the cause before applying a workaround.
 
 ## Check
 
-1. Is dpr capped at 2, and set on both renderer and composer?
-2. Are composer dimensions logical pixels, not doubled?
-3. Are AO and bloom targets at a deliberate fraction, with sampling uniforms matching?
-4. Is the hero geometry first, with a proxy until the detailed asset lands?
-5. Are superseded textures disposed?
-6. Is there a poster instead of a blank canvas?
-7. Do you have median and p95 frame time on a named device?
-8. Are draw calls and GPU texture estimate recorded?
-9. Did you try the levers in order before calling the stage optimised?
-10. Does the still fallback ship when the budget cannot be met?
-11. Is the mobile re-composition named, with what the user loses?
+1. Is the target device, route, and interaction clear?
+2. Was the relevant bottleneck measured or accurately marked unverified?
+3. Are renderer and post-processing sizes consistent with the library's contract?
+4. Are texture, shader, and scene-loading costs appropriate to the experience?
+5. Are pause, resize, and cleanup behaviors correct for this renderer?
+6. Were quality and interaction rechecked after any performance trade-off?

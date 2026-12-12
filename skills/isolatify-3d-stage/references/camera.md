@@ -1,25 +1,23 @@
 # Camera
 
-This file decides where the camera is, what it focuses on, how it moves, and how the object
-responds to a pointer. Keep pose, focal length, focus distance and aperture as four separate
-controls, even when the UI exposes one.
+This file provides camera, scroll-tour, and inspect-interaction techniques for product stages. Treat values and code patterns as examples for the described Three.js setup; adapt them to the renderer, product, framing, input, and performance budget. Keep pose, focal length, focus distance, and aperture separate when the experience needs those controls.
 
-## fov comes from the sensor
+## Fov when matching a photographic lens
+
+If the stage should match a physical camera, derive fov from sensor height and focal length:
 
 ```
 fovDegrees = 2 * atan(sensorHeight / (2 * focalLength)) * 180 / PI
 ```
 
-A 36mm wide, 16:9 gate is 20.25mm high. Set the camera aspect on resize and update the
-projection matrix after every change.
+A 36mm wide, 16:9 gate is 20.25mm high. For a perspective camera, keep aspect and projection updated on resize; other camera types use their own projection parameters.
 
 | Look | Focal length | Result |
 |---|---|---|
-| Photographed, calm | 40–58mm on the subject | Compression, shallow depth, product still |
-| Establishing | 24–35mm | Space, context, building-to-subject arc |
-| Toy-like (usually a mistake) | wide fov close up | Exaggerated perspective |
+| Longer focal length, greater distance | Can reduce perspective exaggeration |
+| Shorter focal length, closer distance | Can emphasize foreground/background scale differences |
 
-A narrow fov at a long distance photographs. A wide fov close up models.
+These are photographic tendencies, not quality rules. Choose framing for the product and intended image; wide-angle perspective may be expressive or appropriate.
 
 ## Pixel mapping
 
@@ -39,9 +37,9 @@ KZ   = (CAMZ + D) / CAMZ
 ## Focus and depth of field
 
 - **The focus plane is a distance in metres** along the camera's local forward.
-- **Find it from the subject, not the origin.** Transform both eye centres into camera
-  space and use the nearer visible eye. An off-centre subject otherwise sits behind the
-  plane and goes soft.
+- **Find it from the subject, not necessarily the world origin.** For a product, choose a
+  meaningful focal plane on the visible subject; character-specific scenes may use the nearer
+  eye. Account for off-centre subjects and intended depth of field.
 - **Blur radius is proportional to focal length squared** times the difference in reciprocal
   depth. Carry the sign: foreground and background blur in opposite directions.
 - **Recompute at the backing-buffer height** for Retina and 4K, or the blur is twice as wide
@@ -55,24 +53,25 @@ KZ   = (CAMZ + D) / CAMZ
 
 - **Dolly** moves the camera: foreground and background change relative size.
 - **Zoom** changes focal length at a fixed position: only crops the same perspective.
-- Animate millimetres and camera motion on separate curves so a dolly does not also change
-  the lens by accident.
+- If both camera position and focal length animate, control them deliberately so the intended perspective change is clear.
 - Example arc: 24mm wide for the room, 35mm for the building, 40–58mm on the subject.
 
 ## The scroll tour
 
-A scroll-driven stage is a tour of authored keyframes, never a continuous formula.
+Authored keyframes are useful for a scroll-driven stage with distinct shots. The count and
+fields depend on the scene; interpolate or use a different mapping when it produces clearer,
+more controllable motion.
 
-- **5–7 keyframes.** Each holds `pos`, `target`, `fov`, `aperture` and `focusOffset`.
-- **Centripetal `CatmullRomCurve3`** through the positions, with hermite segment easing, so
-  the camera lands exactly on every authored shot.
+- A keyframe may hold `pos`, `target`, `fov`, `aperture`, or `focusOffset` as needed.
+- In this example implementation, a centripetal `CatmullRomCurve3` interpolates positions;
+  choose interpolation that avoids overshoot and preserves authored framing.
 - **Arc weight** `arcWeight = sin(t * PI) * 0.65` keeps the path from bowing away from the
   intended line.
-- **Damp, do not snap:** `1 - exp(-dt * 6.8)` toward the target pose. Provide a `snap`
-  option for deterministic screenshots.
-- **Fixed canvas, native scroll:** canvas at `position: fixed; inset: 0`, document scroll
-  mapped to `scrollProgress ∈ [0, 1]` by chapter centres.
-- **Pointer events** are `none` on wrappers and `auto` only on interactive cards.
+- One example of frame-rate-independent damping is `1 - exp(-dt * 6.8)` toward the target
+  pose; tune it to the scene and interaction. A deterministic snap option can help capture.
+- **Fixed canvas, native scroll** is one implementation: a fixed canvas with document scroll
+  mapped to progress. Other layouts may keep the canvas in flow or use another stage contract.
+- **Pointer events** depend on layering; assign hit testing so the canvas does not block page controls.
 - **Mood or time of day** blends from the same progress:
   `applyMoodBlend(moodA, moodB, u)`, with a pre-warmed PMREM cache and a `userLockedMood`
   flag once the user picks one.
@@ -81,7 +80,8 @@ A scroll-driven stage is a tour of authored keyframes, never a continuous formul
 
 ## Pose from scroll
 
-When the object itself turns rather than the camera, keep the pose a pure function of scroll:
+When the object itself turns rather than the camera, a deterministic mapping from scroll
+can make reversal predictable. Example values only:
 
 ```
 tilt = -0.087 * (1 - smoothstep(0, 0.9, screens))   // hero dip
@@ -89,15 +89,17 @@ roll = 0.55 + screens * PI                          // label travels
 yaw  = 0.7 * smoothstep(2.25, 3.0, screens)         // final turn
 ```
 
-- Under 1.5 revolutions across the whole page.
-- Pure function of scroll position, so reversing the scroll reverses the pose exactly.
-- Keep the depth gap large enough that the object never clips into the page as it turns.
+- Keep rotation proportionate to the story; repeated turns can feel like a turntable unless
+  that is intentional.
+- A deterministic mapping from scroll position makes reversal predictable.
+- Check clearance at relevant poses so the object does not clip unintentionally.
 
 ## Orbit and inspect
 
-For a press-to-open, drag-to-turn object:
+For a press-to-open, drag-to-turn object, tune the interaction to its scale and input. The
+following are starting examples, not required settings:
 
-| Behaviour | Value |
+| Behaviour | Example value |
 |---|---|
 | Drag rotation | 0.0085 / 0.0065 rad per px |
 | Damping | 2.4 per second |
@@ -106,12 +108,14 @@ For a press-to-open, drag-to-turn object:
 | Return home | 0.60s (fast close 0.28s), straighten `sstep(0, .36)` then descend `sstep(.24, 1)` |
 | Dim behind | Overlay opacity 0.80 |
 | Warm point light | Intensity 3.0, layer 1 only |
-| At rest | Zero frames rendered |
+| At rest | Pause rendering where practical |
 
-Reduced motion: no lean, instant lift (`rate = 1e3`), no idle spin. Direct manipulation still
-works.
+Reduced-motion treatment depends on the interaction. A stable pose, reduced travel, or faster
+transition may be preferable; keep essential information and controls available.
 
-## Guards
+## Guards for the example multi-render setup
+
+The following notes target the described Three.js layering and multi-render approach; verify each against the installed version and renderer configuration.
 
 - Set `light.layers.enable(1)` for any light that must reach the lifted object, or it
   renders black.
@@ -125,14 +129,10 @@ works.
 
 ## Check
 
-1. Is fov computed from sensor height and focal length, not chosen by eye?
-2. Is the focus plane taken from the subject's eye centres, not the origin?
-3. Is the blur radius recomputed at the backing-buffer height?
-4. Is the scroll path 5–7 authored keyframes with a centripetal curve?
-5. Does the camera land exactly on every keyframe rather than drifting past it?
-6. Is damping `1 - exp(-dt * 6.8)`, with a `snap` option for capture?
-7. Does the canvas stay fixed while the document scrolls?
-8. Do wrappers pass pointer events, with `auto` only on cards?
-9. Does the scene render zero frames at rest?
-10. Does reduced motion remove the lean, the lift animation and the idle spin, while keeping
-    direct manipulation?
+1. Does the chosen camera framing fit the product and reference, and is lens math appropriate if matching a physical camera?
+2. Is focus and depth of field intentional for the subject and target resolution?
+3. Does scroll or pointer movement behave predictably, including reversal and interruption?
+4. Are canvas placement, focus, and pointer interactions compatible with the page controls?
+5. Is rendering paused or reduced when appropriate for the implementation?
+6. Does the reduced-motion path preserve essential content and control?
+7. Were the chosen target devices and interaction paths checked or marked unverified?

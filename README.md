@@ -11,8 +11,8 @@
 <h1 align="center">Design Skills</h1>
 
 <p align="center">
-  Design skills for coding agents.<br/>
-  It asks you questions first, then builds something that does not look generated.
+  Design guidance for coding agents.<br/>
+  Context-led, evidence-aware, and adaptable to the project.
 </p>
 
 <p align="center"><code>npx skills add theisolatifybrand/design-skills</code></p>
@@ -21,23 +21,25 @@
 
 ## Design Skills
 
-Design Skills is a design skill pack for AI coding agents — Claude Code, Codex, Cursor,
-Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more. Six skills, forty reference
-files, one craft floor.
+Design Skills is a six-skill toolkit for coding agents—Claude Code, Codex, Cursor, Windsurf,
+Antigravity, Copilot, Gemini CLI, Muse, and more. It supports interface design, motion, 3D
+product stages, critique, design systems, and product copy.
 
-The agent runs a short interview with you first: your business, your assets, what you love
-and what you hate. Then it reads the other design skills installed on your machine, blends
-them, writes one concept and one direction, and builds the page. Before it ships, it checks
-every state, viewport and contrast pair against exact numbers.
+The skills start from the request and existing project, preserve established conventions,
+and ask only when an unknown decision materially changes the work. They distinguish
+accessibility requirements and project constraints from flexible craft heuristics. Use the
+specialist guidance that fits the task, then verify claims against the evidence actually
+available.
 
-No centred hero over a stock gradient. No three feature cards with rounded icon tiles. No
-Inter for everything. No fake brand called *Nova*.
+The pack does not prescribe one visual style, section count, font, accent ratio, or motion
+budget. Distinctive work comes from decisions that fit the audience, product, and context—not
+a checklist of aesthetic bans.
 
 ## Before and after
 
-Both pages started from the same brief: a small honey farm. The first one is what an agent
-builds with no direction. The second one is what it builds after the interview and the
-blend.
+Both pages started from the same brief: a small honey farm. The first shows an unconsidered
+default; the second demonstrates one authored direction. These are examples, not a mandatory
+style or process.
 
 <table>
   <tr>
@@ -58,10 +60,11 @@ npx skills add theisolatifybrand/design-skills
 
 The [skills CLI](https://github.com/vercel-labs/skills) reads this repo from GitHub. It finds
 all six skills, asks which agents you want, and links them into their folders. Restart your
-agent, then ask:
+agent, then ask it for a design, implementation, or review task. For example:
 
 ```
-Build me a landing page for my company. Ask me questions first.
+Review the checkout flow in this project. Preserve the existing design system, identify
+high-impact usability/accessibility issues, and tell me what you could not verify.
 ```
 
 Pick skills, agents or scope:
@@ -148,44 +151,19 @@ folder once, not twice.
 
 ## How it works
 
-1. **Ask.** The agent's first message is the questions. Three rounds: the company, your
-   taste, the build. Every question has a default, so you answer only what you care about.
-2. **Blend.** It reads the design skills already on your machine — `~/.claude/skills`,
-   `~/.agents/skills`, `~/.gemini/config/skills` and the rest — takes one to three rules
-   from each, and names them.
-3. **Brief.** Concept, assets, inspiration, blend, direction, device, type, palette, motion,
-   and what is being cut. Five lines, before any code.
-4. **Build.** Type scale from cap height, not guesswork. One device, not five. Real copy
-   from your answers, not lorem ipsum.
-5. **Check.** Contrast, focus, mobile frame, reduced motion, one 1440px and one 390px
-   screenshot. It fixes what fails.
-6. **Report.** What it built, what it checked, and what it did not.
+1. **Understand.** Inspect the prompt, repository, assets, and conventions. Clarify only consequential unknowns.
+2. **Choose.** Match visual and interaction decisions to audience, task, brand, platform, and risk.
+3. **Specialize.** Use companion guidance when it adds relevant expertise; do not load or blend skills by quota.
+4. **Build.** Reuse and extend existing systems; make only the changes needed for the requested scope.
+5. **Verify.** Run relevant checks and inspect rendered behavior when tools allow. Separate standards from heuristics.
+6. **Report.** State what changed, what was verified, and what remains unknown.
 
 <details>
-<summary><b>The questions it asks</b></summary>
+<summary><b>How discovery works</b></summary>
 
-**Round one — the company**
-
-1. Do you already have a business, or are we inventing one?
-2. What should the page make someone do?
-3. What do you have to show me — logo, photos, a current site?
-4. Who is it for?
-
-**Round two — taste**
-
-5. Any sites, posters, packaging or shops you love?
-6. Anything you hate?
-7. Three words for how it should feel?
-8. Any colour or material the brand is tied to?
-
-**Round three — the build**
-
-9. Any typeface you use or love?
-10. What must stay, and what can go?
-11. One page or a full site? Any constraint?
-12. Who signs it off?
-
-Then it sends a five-line summary and one *"anything wrong with that?"* before it builds.
+The agent inspects the brief, project, and supplied assets first. It asks only for missing
+information that would materially change the direction, scope, or risk. For low-risk and
+reversible decisions, it can state a reasonable assumption and proceed.
 
 </details>
 
@@ -193,19 +171,18 @@ Then it sends a five-line summary and one *"anything wrong with that?"* before i
 
 | Skill | What it does | Loads when |
 |---|---|---|
-| **isolatify-design** | The main skill. Interview, blend, concept, device, type system, palette, composition, copy, QA. Ships eleven reference files. | Any page, site or brand-surface request |
+| **isolatify-design** | Main skill for context, visual direction, implementation priorities, accessibility-aware craft, and proportionate QA. | Design or build a website, page, or product UI |
 | **isolatify-motion** | Writes the motion spec before any animation: one moment, one proof, easing, reduced-motion path. | Scroll effects, reveals, transitions |
 | **isolatify-3d-stage** | One object, real material, real light, a still fallback. Lathe maths, transmission, alpha labels, shadow. | Three.js, R3F, WebGL product stages |
-| **isolatify-critique** | The craft floor as a checklist, with a taste ladder and a findings format ranked P0–P3. Four modes: screen review, change review, viewport sweep, accessibility audit. | "Review this", "does this look good", final pass |
-| **isolatify-system** | Tokens in three tiers, the eight-section component spec, icons, localisation weight limits, and governance. | Design systems, tokens, theming, "make it consistent" |
+| **isolatify-critique** | Evidence-led critique for screens, changes, responsive behavior, and accessibility; distinguishes verified requirements from recommendations. | "Review this", "audit this", or explain what feels wrong |
+| **isolatify-system** | Inventory, extend, document, and govern tokens, components, themes, and localization in the project's context. | Design systems, tokens, theming, "make it consistent" |
 | **isolatify-copy** | Voice, microcopy, landing copy and the tell catalogue. A fact beats an adjective. | Headlines, errors, empty states, "this sounds like AI" |
 
 ## FAQ
 
-**My agent did not ask me any questions.**
-Restart the agent after the install, and name the skill in your prompt. Check that
-`npx skills add theisolatifybrand/design-skills --list` finds the six skills, and that the
-folder matches your tool in the table above.
+**My agent did not ask me questions.**
+That can be correct: the skills avoid mandatory interviews. If a consequential requirement
+is missing, ask the agent to clarify it; otherwise it should inspect the project and proceed.
 
 **Does it work with my agent?**
 Yes, if the agent reads skills from a folder. Twenty tools are supported: Claude Code,
@@ -221,8 +198,8 @@ No. It writes its own six folders and skips copies that already exist. Your othe
 are read, not changed.
 
 **Can I use it with a real brand and real assets?**
-Yes. Bring your logo, photos, colours and current site. The interview starts from what you
-have.
+Yes. Bring your logo, photos, colours, and current site. The skills inspect those materials
+and preserve established brand choices; they ask only when an important requirement is unclear.
 
 **Is it only for websites?**
 No. It covers pages, product stages, brand surfaces and design reviews. The main skill loads
@@ -237,9 +214,9 @@ npx skills remove isolatify-design   # remove the main skill
 ```
 
 **Can I read the source?**
-Yes. Every skill is a `SKILL.md` with reference files, in [`skills/`](skills). The craft floor
-and most exact numbers come from twelve open skill packs, merged into
-[`craft-floor.md`](skills/isolatify-design/references/craft-floor.md).
+Yes. Every skill is a `SKILL.md` with reference files, in [`skills/`](skills). The reference materials synthesize ideas from the researched open skill packs. The craft
+floor distinguishes WCAG requirements, project constraints, and context-dependent
+heuristics: [`craft-floor.md`](skills/isolatify-design/references/craft-floor.md).
 
 ---
 

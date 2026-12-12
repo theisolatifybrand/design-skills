@@ -1,120 +1,72 @@
-# Accessibility audit
+# Accessibility review
 
-Report against the criterion, never against taste. Every finding cites a WCAG 2.2 success
-criterion, the number it misses, and the user it fails.
+Assess the stated scope against applicable user needs and accessibility criteria. This guide supports a manual review; it is not legal advice or a substitute for full conformance testing. Check each criterion's version, level, scope, and exceptions before reporting a failure. See `../../isolatify-design/references/craft-floor.md` for a concise summary of key WCAG 2.2 criteria.
 
-## 1. The POUR walk
+## 1. Set the review scope
 
-Work the four principles in order. Each is a set of checks, not a vibe.
+Record the route, states, input methods, browsers, assistive technologies, and claimed conformance level that are in scope. Use evidence suited to the question: source inspection, rendered views, keyboard operation, contrast measurement, screen-reader testing, or automated scans. A tool result is evidence only for the checks it actually performed.
 
-| Principle | Ask | Look at |
+## 2. Criteria to consider
+
+| Criterion | Summary | Important qualification |
 |---|---|---|
-| **Perceivable** | Can it be seen and heard? | Contrast pairs, alt text, headings, labels, captions, colour as the only cue |
-| **Operable** | Can it be driven? | Keyboard order, focus ring, targets, drag alternatives, timeouts, motion |
-| **Understandable** | Can it be predicted? | Labels, errors, consistent navigation, language, one name per thing |
-| **Robust** | Does it survive the machine? | Native elements, roles and names, live regions, zoom, forced colours |
+| **1.4.3 (AA)** Contrast (minimum) | Generally 4.5:1 for normal text and 3:1 for large text (24 CSS px regular or about 18.66 CSS px bold) | Exceptions apply; evaluate the rendered foreground/background pair. |
+| **1.4.6 (AAA)** Contrast (enhanced) | Generally 7:1 for normal text and 4.5:1 for large text | AAA, not an AA requirement; exceptions apply. |
+| **1.4.11 (AA)** Non-text contrast | 3:1 for visual information necessary to identify UI components/states and meaningful graphical objects against adjacent colors | Exceptions apply; decorative items are not all subject to this rule. |
+| **1.4.1 (A)** Use of color | Color is not the only visual means of conveying information, indicating an action, prompting a response, or distinguishing an element | Check the actual information being conveyed. |
+| **1.4.4 (AA)** Resize text | Text can be resized to 200% without loss of content or functionality | Test actual content and controls. |
+| **1.4.10 (AA)** Reflow | Content reflows at 320 CSS px width without two-dimensional scrolling | Exceptions exist for content requiring two-dimensional layout. |
+| **2.4.7 (AA)** Focus visible | Keyboard focus is visible | The criterion does not prescribe a universal 2px ring. |
+| **2.4.11 (AA)** Focus not obscured (minimum) | Focused components are not entirely hidden by author-created content | Check scrolling, sticky regions, and overlays. |
+| **2.5.8 (AA)** Target size (minimum) | Generally 24×24 CSS px or the defined spacing alternative | Exceptions apply. Larger targets can be a usability improvement. |
+| **2.5.5 (AAA)** Target size (enhanced) | Generally 44×44 CSS px | AAA, not an AA minimum; exceptions apply. |
+| **2.5.1 / 2.5.7 (A)** Pointer gestures / dragging | Multipoint or path-based gestures and dragging movements have applicable alternatives | Check each criterion's specific requirements and exceptions. |
+| **2.2.2 (A)** Pause, stop, hide | Certain automatically moving, blinking, scrolling, or updating content has a way to pause, stop, or hide | Scope, duration, and exceptions in the criterion matter. |
+| **2.3.3 (AAA)** Animation from interactions | Interaction-triggered motion can be disabled unless essential | AAA; support reduced-motion preferences as good practice even when this criterion is not in scope. |
 
-## 2. The criterion table
+Disabled-control exemptions, logo exceptions, and other exceptions are criterion-specific. Do not apply one exception across all criteria. APCA may help compare designs, but is not a replacement for a WCAG contrast check.
 
-| Criterion | Requirement | The number |
-|---|---|---|
-| **1.4.3** Contrast (minimum) | Text against its rendered background | 4.5:1 body; 3:1 large (24px, or 18.67px bold) |
-| **1.4.11** Non-text contrast | UI boundaries, states, icons, meaningful graphics | 3:1 |
-| **2.4.13** Focus appearance | A focus indicator that is actually visible | 2px solid perimeter at 3:1 against every adjacent colour |
-| **1.4.4** Resize text | Text scales without loss | 200%, no clipping |
-| **1.4.10** Reflow | Content reflows to a narrow viewport | 320px wide, no horizontal scroll |
-| **2.4.11** Focus not obscured | The focused element is never hidden | Sticky chrome must not cover it; `scroll-padding` |
-| **2.5.8** Target size (minimum) | Pointer targets are big enough | 24×24px, or 20px with a 4px gap to its neighbours |
-| **2.5.5** Target size (enhanced) | The comfortable size | 44×44px. Aim 44 on touch, 40×40 on desktop |
-| **2.5.7** Dragging movements | A single-pointer alternative exists | Every drag has a button or click path |
-| **2.5.1** Pointer gestures | No multipoint-only gesture | Pinch, two-finger and path gestures need an alternative |
-| **2.2.2** Pause, stop, hide | Moving or auto-updating content can be stopped | Anything moving longer than 5s needs a pause |
-| **1.4.1** Use of colour | Colour is never the only carrier | Add an icon, a label or an underline |
+## 3. Practical checks
 
-Exempt from contrast: disabled controls, logos, and purely decorative text. Still aim for
-APCA Lc 30 on placeholders, so the field's purpose is visible.
+### Structure, names, and operation
 
-## 3. Keyboard and focus walk
+- Check that interactive elements expose the correct accessible name, role, and state.
+- Test keyboard access and the expected pattern for each control type, including focus entry/return and dismissal for dialogs or menus.
+- Check focus visibility and whether sticky content or overlays obscure the focused control.
+- Check that meaningful content and state are not communicated by color, location, or motion alone.
+- Inspect headings, landmarks, instructions, and reading order in the actual product.
 
-1. Put the pointer away. Start at the top of the page.
-2. Tab through everything. The order follows the visual order, and nothing focusable is
-   hidden, skipped or duplicated.
-3. Look at the ring on every stop. It is visible on every background it crosses, at 3:1,
-   with a 2px perimeter and an offset. `outline: none` with no replacement is critical.
-4. Reach every pointer path from the keyboard: menus, tabs, dialogs, drawers, carousels,
-   custom selects, date pickers, drag handles, canvas interactions.
-5. Escape dismisses the last opened layer, and only that layer. Enter and Space activate.
-   Arrow keys move inside composite widgets.
-6. A dialog traps Tab, is named, and returns focus to its trigger on close. The background
-   is inert while it is open.
-7. Only `tabindex="0"` and `-1` exist. Positive values are a finding.
-8. A scroll container with no focusable child is reachable with `tabindex="0"`, a role and
-   a name.
-9. On a route change, `document.title` updates and focus moves to the heading or main
-   region.
-10. The skip link works, and targets the main region.
+### Forms and feedback
 
-## 4. Forms walk
+- Check that inputs have persistent programmatic labels and relevant instructions.
+- Check that errors identify the field or problem, are announced appropriately, and provide a recovery path where one is known.
+- Check that failed validation preserves entered data and that required actions remain operable.
+- Verify that live-region roles and update timing fit the message's urgency and purpose.
 
-- Every input has a real label, associated by `for` or wrapping. A placeholder is never a
-  label.
-- The label and the control share one hit target. Decorative layers take
-  `pointer-events: none`.
-- `name`, `type`, `autocomplete` and `inputmode` are set, so autofill and the right keyboard
-  work.
-- Paste is never blocked. Password managers work.
-- Validation runs on submit, not on the first keystroke. Submit is never pre-disabled until
-  the form is valid.
-- A failing field gets `aria-invalid="true"`, `aria-describedby` pointing at the message,
-  and focus moves to the first invalid field.
-- Every entered value survives a failed submit.
-- Input text renders at 16px on mobile, or Safari zooms the page.
-- The error message says what to do, next to the field, with no blame.
+### Motion, time, and gesture
 
-## 5. Names and announcements
+- Review moving content against the exact pause/stop criteria and the user's preferences.
+- Verify that essential information and controls remain usable with reduced motion.
+- Test applicable pointer alternatives to multipoint gestures or dragging. Test keyboard operation separately where relevant.
 
-- Icon-only controls have `aria-label` naming the action ("Delete project", not "Trash").
-- The visible label text appears inside the accessible name. A mismatch is a finding.
-- Decorative images have `alt=""`. Informative images describe meaning. Functional images
-  describe the action. Never `aria-hidden` on a focusable ancestor.
-- `role="status"` (polite) for toasts and untied updates. `role="alert"` for urgent untied
-  errors only, never for success.
-- The live region is mounted before its text is updated. A region mounted with its text
-  announces nothing.
-- A toast with an action, or with an error, never auto-dismisses.
-- One `<main>`, headings in order, each heading describing its section.
+## 4. Prioritize and report
 
-## 6. The severity ladder
+Severity reflects user impact and scope; a reported criterion failure should be specific and evidenced. Include:
 
-Tie each level to the criterion, and say which user is blocked.
+- location and affected state;
+- the criterion, conformance level, and exception analysis when applicable;
+- what was observed and how it was checked;
+- users or tasks affected;
+- a practical remediation;
+- untested browsers, assistive technologies, states, or criteria as **Not verified**.
 
-| Level | Means | Examples |
-|---|---|---|
-| **Critical** | Blocks access for a group of users; no workaround | No keyboard path to the primary action; unlabelled required field; contrast failure on body text; a dialog with no way out |
-| **Major** | Significant difficulty; a workaround exists but costs | Focus ring missing on secondary controls; target under 24×24; error announced after the field loses focus; 320px overflow on one section |
-| **Minor** | Workaround exists and is cheap | Heading level skipped; alt text present but unhelpful; inconsistent announcement politeness |
-| **Enhancement** | Not a failure; a better experience | 44px targets where 24 passes; `aria-describedby` hints on a clear form |
-
-Each finding carries: description, location, criterion, severity, impact on a specific user,
-remediation, and a short code example in the project's own system.
-
-## 7. What must be said
-
-- Which checks were run, and how. "Keyboard walk in Chromium at 1440" is evidence. "Looks
-  accessible" is not.
-- Which assistive technology was not tested. Name it as `Not verified`.
-- Whether the audit covered the states behind a click, not only the default screen.
-- That an automated scan finds a fraction of this list, and a clean scan is not a pass.
+Automated scans can find some issues but do not establish conformance. Do not infer full accessibility from source or screenshot inspection alone. Keep design recommendations separate from verified requirement failures.
 
 ## Check
 
-1. POUR walked in order, all four principles covered.
-2. Every criterion in the table checked, with its number quoted.
-3. Keyboard walk done with the pointer away, from the top of the page.
-4. Focus ring inspected on every stop and against every background it crosses.
-5. Every pointer path tested for a keyboard equivalent.
-6. Forms walked: labels, autofill, paste, submit validation, error association, value kept.
-7. Names and announcements verified, including the live region mount order.
-8. Each finding carries criterion, severity, impact, fix and a code example.
-9. A clean automatic scan was not treated as a pass.
-10. Untested assistive technology reported as `Not verified`.
+1. Is the scope and conformance target stated, if one was provided?
+2. Are criteria checked only where they apply, with their exceptions considered?
+3. Are findings grounded in direct evidence and linked to a user impact?
+4. Are automated results separated from manual and assistive-technology checks?
+5. Are recommendations distinguished from verified failures?
+6. Are all important limitations marked **Not verified**?

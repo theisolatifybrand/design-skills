@@ -1,10 +1,10 @@
 ---
 name: isolatify-copy
-description: "Write, rewrite and lint the words on a page or product surface so they do not read as AI-generated. Use when asked to write the copy, fix headlines, write microcopy, name things, write error and empty states, set a tone of voice, cut jargon, or when the user says 'the words feel generic', 'this sounds like AI', 'give it a voice', 'rewrite this in plain English', or names the Isolatify Copy Skill. Inventories the real strings first, names each object and action once, writes the headline from a fact in the brief, then lints the page against a catalogue of ban words, stock lines, residue and second-generation tells, with a fix for each."
+description: "Write or improve website and product-interface copy, headlines, microcopy, errors, empty states, naming, voice, and content structure. Use when asked to write, rewrite, review, or make language more specific and useful. Preserve supplied facts and brand voice, flag unsupported claims, and adapt tone and conventions to audience, product, locale, and risk instead of applying a universal banned-word list."
 license: MIT
 compatibility: "Any agent that reads SKILL.md (Claude Code, Codex, Cursor, Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more). No runtime dependency."
 metadata:
-  version: "2.0.1"
+  version: "3.0.0"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---
@@ -18,48 +18,26 @@ Generated copy fails in a specific way. It reaches for the phrasing that fits th
 pages, then smooths it toward safe positive density. The result is grammatical, positive,
 and empty. Every adjective stands where a fact should be.
 
-This skill replaces that with facts, one name per thing, and sentences that survive deletion.
+This skill helps make copy more specific, coherent, and useful without flattening the brand's voice.
 
-**Read the brief before you write a word.** If you have no brief, ask for one. Copy invented
-from nothing is the slop this skill exists to stop.
-
----
-
-## 0. Ask first (hard gate)
-
-**Your first message is the questions.** Not a draft. Not three options. Not "here is some
-copy, tell me what you think".
-
-Ask these five. Every one has a default, so the user can answer only what they care about.
-
-| Question | Why it decides everything | Default if unanswered |
-|---|---|---|
-| Who reads this, and what do they already believe? | Sets register and how much you must explain | A stranger who is interested but unconvinced |
-| What is the one action? | Every sentence either moves toward it or is cut | The single most valuable action on the surface |
-| What does the product actually do? | The source of every fact you are allowed to state | Declare assumptions, one line each |
-| Which words are the client's own? | Their words beat your words, always | Use the brief's nouns and verbs verbatim |
-| What must never be said? | Legal, competitive, cultural limits | No claims you cannot source |
-
-Then write a one-paragraph read-back: who it is for, what it does, what it wants the reader
-to do, in whose voice. Ask one question: "anything wrong with that?" Build after the answer.
-
-If the user says "just write it", write it and declare your assumptions in one line each.
-Never invent a fact, a figure, a customer or a quote to fill a gap. Use a marked placeholder
-or a plainer sentence.
+Use the brief and project context when available. If a missing fact would materially change the copy, ask; otherwise proceed with clear assumptions and do not invent proof.
 
 ---
 
-## 1. The three laws
+## 0. Establish context
 
-1. **A fact beats an adjective.** "Seamless" stands in for the setup steps. "Robust" stands
-   in for the failure case. "Powerful" stands in for the figure. Delete the adjective, and
-   write the thing it was hiding.
-2. **One name per object, one verb per action.** The button says "Publish", the toast says
-   "Published", the menu says "Publish". Synonyms for one thing are a defect, not variety.
-   "My account" beside "Your settings" is two voices on one screen.
-3. **The sentence must survive deletion.** Delete it: does the reader lose a fact, a promise,
-   an objection or an instruction? Nothing lost means it was decoration. The page gets better
-   without it means it was working against the layout.
+Inventory supplied copy and visible strings, inspect project terminology and locales, and read the brief before rewriting. Ask only about consequential gaps that cannot be inferred from context—for example, an unprovided product fact, regulated claim, or required voice. If the user asks you to proceed, draft with clear assumptions; do not require a read-back or approval ritual. Never invent a fact, figure, customer, testimonial, or quote. Omit unsupported proof or mark fictional/sample content as illustrative.
+
+---
+
+## 1. Working principles
+
+1. **Prefer a fact to a vague adjective.** Words like "seamless" or "robust" can hide useful
+   specifics; keep them when they are precise, evidenced, and right for the voice.
+2. **Keep terminology coherent.** Reuse a name when it refers to the same object or action;
+   preserve distinct terms when they describe genuinely different things.
+3. **Test contribution.** Ask whether a sentence adds a fact, promise, objection, instruction,
+   or useful voice. Cut material that adds no value, but do not confuse brevity with clarity.
 
 ---
 
@@ -70,42 +48,38 @@ which one you are using.
 
 | Level | Meaning | Action |
 |---|---|---|
-| **ban** | One instance is a tell. It cannot be defended as a choice. | Must go before delivery |
-| **cap** | Once is fine, twice is a pattern, three times is the voice. | Count them; cut to one |
-| **context** | Correct in some voices, wrong in others. Judge by mode and audience. | Name the context, then decide |
+| **factual / safety** | Unsupported or misleading claim, or language with legal/safety implications | Verify, qualify, or remove; follow applicable policy |
+| **consistency** | Terms or voice conflict with established product language | Cite the inconsistency and recommend a consistent form |
+| **craft** | Vague, repetitive, generic, hard to scan, or mismatched to audience | Show the string, its effect, and a specific revision |
+| **preference** | A stylistic choice that may not fit this brand or context | Label as an option, not a defect |
 
 Never give a page a numeric "slop score". Never guess who wrote it. Cite the string, say
 what it costs the reader, and give the replacement.
 
 ---
 
-## 3. The order of work
+## 3. A useful order of work
 
-Follow the order. Each step feeds the next; skipping step 1 is how copy ends up generic.
+For substantial copy work, this order helps establish consistency. For a focused edit, inspect only the strings and context needed.
 
 | Step | Do | Output |
 |---|---|---|
-| 1 | **Inventory the strings.** | Every string on the surface, in one list |
-| 2 | **Name the objects and actions.** | A noun and a verb per thing, fixed |
+| 1 | **Inventory relevant strings.** | Existing language and affected states are understood |
+| 2 | **Check terminology.** | Names and actions are clear and consistent where useful |
 | 3 | **Write the headline.** | One line, from a fact in the brief |
 | 4 | **Write the body.** | Sections shaped by the reader's questions |
 | 5 | **Write the states.** | Empty, loading, error, success, partial, destructive |
 | 6 | **Lint the tells.** | Findings, each with a severity and a fix |
 
-### Step 1 — Inventory the strings
+### Step 1 — Inventory relevant strings
 
-List every string before you write a new one: headings, labels, buttons, links, helper text,
-placeholders, errors, empty states, toasts, emails, legal, metadata. Read the existing
-locale files if the project has them, so you do not invent a second word for a thing that
-already has one.
+For substantial work, review the relevant strings: headings, labels, buttons, links, helper text, placeholders, errors, empty states, toasts, emails, legal copy, and metadata as applicable. For a focused edit, inspect only the strings and context needed. Read existing locale files when they affect terminology or implementation.
 
-The inventory does two jobs. It finds the strings nobody wrote (a hand-tuned hero over a
-stock form error), and it finds the duplicates ("Submit", "Save", "Save changes" for one
-action).
+An inventory can reveal unwritten states and confusing duplicates (for example, "Submit", "Save", and "Save changes" for the same action).
 
 ### Step 2 — Name the objects and actions
 
-Write a short table: object, its one noun, its one verb. Then use only those.
+When terminology is inconsistent, a short object/action glossary can make decisions visible. Use it as needed rather than forcing a table for a small edit.
 
 | Object | Noun | Verb |
 |---|---|---|
@@ -113,9 +87,7 @@ Write a short table: object, its one noun, its one verb. Then use only those.
 | A person on the account | member | invite, remove |
 | A payment attempt | charge | retry, refund |
 
-Names describe purpose, not appearance. No private abbreviations. No two words for one
-thing. If the product already ships a word, that word wins over a better one, unless the
-user asks for a rename.
+Prefer names that describe purpose and avoid unexplained abbreviations. If the product already ships a term, preserve it unless it is confusing, inaccurate, or the user asks for a rename.
 
 ### Step 3 — The headline
 
@@ -126,12 +98,12 @@ The headline is the concept in a few words. It does one of these jobs:
 - Two beats, one idea: "One hive. One jar."
 - Takes a position: "No shortcuts."
 
-Break lines at meaning, never at width. Keep the last line longer than the first. Never leave
-one word alone on the last line. On mobile, rewrite the line instead of letting it wrap
-badly.
+Use deliberate line breaks only where they improve meaning and hierarchy. Check real wrapping
+at target widths; rewrite only when the result harms readability or intent.
 
-Never open with "Welcome to [Brand]", "The future of [category]", "Everything you need to
-[verb]", a question the reader did not ask, or a headline that repeats the navigation.
+Treat stock openers such as "Welcome to [Brand]" or "The future of [category]" as prompts
+to check for specificity, not automatic defects. Keep one when it is part of the brand's
+intentional voice and still tells the reader something useful.
 
 ### Step 4 — The body
 
@@ -139,20 +111,15 @@ Shape sections from the reader's questions, not from a template. A section exist
 the reader has a question there: what is it, is it for me, does it work, what does it cost,
 what if it goes wrong, what do I do now.
 
-One idea per section. Proof next to the claim it supports. The objection gets a section, not
-a footnote. The full structure for a landing page is in `references/landing-copy.md`.
+Keep sections focused. Place proof near the claims it supports, and give important objections enough visibility for the decision. The full structure for a landing page is in `references/landing-copy.md`.
 
-### Step 5 — The states
+### Step 5 — Relevant states
 
-Write the strings nobody photographs: empty, loading, error, success, partial, offline,
-permission denied, destructive confirm. A page with a hand-written hero and a stock form
-error is half-written. Recipes in `references/microcopy.md`.
+Write or review the microcopy for states this surface can reach and owns, such as empty, loading, error, success, partial, offline, permission, or destructive confirmation where relevant. Avoid generic form errors in an otherwise considered experience. Recipes in `references/microcopy.md`.
 
 ### Step 6 — Lint the tells
 
-Run `references/tells.md` against the rendered page, not against the draft. The strongest
-tell is residue: a token, a marker, Markdown syntax or lorem ipsum that survived to the
-page. Search for each one.
+Use `references/tells.md` as a review aid. Inspect the rendered page when available; for a draft-only review, state that scope. Check for unintended residue such as unresolved tokens, markers, Markdown syntax, or placeholder text.
 
 ---
 
@@ -162,8 +129,7 @@ Voice comes from the trade, the audience and the mode, not from the model's favo
 register. A warm wry voice on a bank and on a bakery is the same voice twice, which is the
 meta-tell.
 
-Pick three adjectives, write them down, and check every section against them. Full method,
-register by mode, and the before/after table: `references/voice.md`.
+A short set of voice descriptors can help align a larger piece; use them when useful, not as a required ritual. Full method, register by mode, and examples: `references/voice.md`.
 
 ---
 
@@ -171,8 +137,7 @@ register by mode, and the before/after table: `references/voice.md`.
 
 - Before design: the inventory and the object names. They decide labels, so they decide
   layout.
-- With design: the headline and the one hard fact. If the fact cannot be written, the
-  concept is not ready.
+- With design: develop the headline alongside the most useful evidence; a concept can still proceed when evidence is unavailable, as long as unsupported claims are omitted.
 - After design: the states, the errors, the legal line, the metadata.
 - Before delivery: the lint.
 
@@ -181,18 +146,18 @@ to fit the space, unless the space is wrong — then say so and change both.
 
 ---
 
-## 6. Hard fails
+## 6. Release checks and style heuristics
 
-- A banned word or a stock line still on the page.
-- Residue: `[Company Name]`, `{{price}}`, lorem ipsum, `##`, `**bold**`, a filename caption.
-- Invented specifics: "Batch No. 047", "38% fewer re-runs", a time of day nobody reported.
-- Three polished testimonials with a number and a punchline each, invented.
-- A brand name from the default set: Nova, Lumen, Nimbus, Apex, Vertex, Acme, Northwind.
-- Two names for one object in one flow.
-- An error that blames the user, apologises, or names no fix.
-- "Oops", "successfully", an exclamation mark in body copy, an arrow after every link.
-- A placeholder used as a label.
-- A number formatted by hand where `Intl` exists.
+Treat factual integrity, visible placeholder residue, and project or legal requirements as hard
+checks. Everything else below is a review prompt, not a universal ban:
+
+- Check words and stock lines in `references/tells.md`; judge them against brand voice, audience, and actual meaning.
+- Never invent claims, figures, customers, testimonials, or quotes. Mark sample data as illustrative where needed.
+- Keep terminology consistent where the same object or action recurs, while retaining meaningful distinctions.
+- Make errors understandable and actionable; choose apology or reassurance when it serves the product and moment.
+- Use punctuation, capitalization, exclamation, and icon conventions that fit the established voice and platform.
+- Give form controls clear accessible labels; do not rely on a placeholder as the sole label.
+- Format locale-sensitive values with appropriate locale-aware APIs when implementing interface code.
 
 ---
 
@@ -215,29 +180,21 @@ The short version of this skill ships inside the design skill's references folde
 
 ## 8. Output contract
 
-When you deliver copy, report:
+When useful to the task, report the voice/context, terminology decisions, key copy and states, significant cuts, and any assumptions or facts that could not be sourced. Keep the handoff proportional to the amount of work.
 
-1. The voice in three adjectives, and the mode you wrote for.
-2. The object/action names you fixed.
-3. The headline, and the fact behind it.
-4. The strings you wrote for the states.
-5. What you cut, and why.
-6. What you could not source, marked as assumed.
-
-Do not describe the copy as "engaging", "punchy" or "conversion-focused". Name the fact it
-carries, or delete it.
+Prefer describing what the copy communicates and what evidence supports it; avoid generic praise that does not help the user.
 
 ---
 
 ## Check
 
-1. Can you name the voice in three adjectives, and does every section agree?
-2. Is every claim traceable to the brief, and is every gap marked as assumed?
-3. Does the headline name the category and the buyer, or state one fact?
-4. One name per object, one verb per action, through the whole flow?
-5. Is any banned word, stock line or residue still present?
-6. Are the empty, loading, error and destructive states written?
-7. Does every error state the problem and the fix, with no blame?
-8. Do numbers, dates, plurals and lists come from `Intl`?
-9. Did you count the cap-level tells instead of eyeballing them?
-10. Does every sentence survive the deletion test?
+1. Does the voice fit the brand, audience, and context?
+2. Are claims supported, and are important assumptions visible?
+3. Does the headline help the intended reader understand the offer or idea?
+4. Is terminology clear and consistent without erasing meaningful distinctions?
+5. Are any stock phrases or style patterns actually weakening this copy?
+6. Are the states required by this surface covered?
+7. Are errors actionable and respectful for the context?
+8. Are locale-sensitive values handled appropriately in code?
+9. Is there placeholder or generated residue in the rendered result?
+10. Does each sentence contribute enough to justify its place?

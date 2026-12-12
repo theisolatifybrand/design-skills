@@ -1,133 +1,54 @@
 # Governance
 
-This file decides who may change the system, how a change is proposed and reviewed, how it is
-versioned, and how something is retired. Without it, a system drifts back into hardcoded hex
-within two quarters.
+Governance helps a design system evolve without making change needlessly slow. Match process to the system's size, risk, number of consumers, and release model; a one-product team does not need the same ceremony as a multi-platform library.
 
-## 1. Ownership
+## 1. Ownership and contribution
 
-| Model | Shape | Fits |
-|---|---|---|
-| **Centralised** | One team owns every token and component | One product, or a strict brand |
-| **Federated** | Each product team owns its own components | Many products, loose brand |
-| **Hybrid** | A core team owns foundations and primitives; product teams own domain components | The common answer |
+Clarify who makes decisions and where consumers can report friction. Ownership may be centralized, federated, or hybrid. A single maintainer can be sufficient for a small system; several products may need shared foundation ownership and domain-level contributions.
 
-Name the roles in writing:
+Document only roles and review steps that help people understand decisions. State who can propose a change, who reviews compatibility, and how exceptions are handled.
 
-- **Owner** — decides what enters the system and what leaves it.
-- **Maintainer** — reviews and merges changes, triages bugs.
-- **Contributor** — proposes and builds changes.
-- **Consumer** — uses the system and reports friction.
+## 2. Proposing changes
 
-A system with no named owner has no system. The owner can be one person.
+A proposal is useful when a change has broad reach, changes a public API, alters an established pattern, or requires migration. A small fix, documentation update, or local addition may only need ordinary code review. Let the repository's contribution process define the exact path.
 
-## 2. How a change is proposed
+For significant changes, record:
 
-Two paths, with a stated threshold:
+- the problem and affected consumers;
+- the proposed behavior and design rationale;
+- alternatives and trade-offs;
+- compatibility or migration needs;
+- verification and rollout plan.
 
-| Change | Path |
-|---|---|
-| Bug, typo, documentation, a missing state on an existing component | Pull request, one maintainer review |
-| New token, new variant, visual change to a shipped component | Pull request plus a maintainer and one consumer review |
-| New component, renamed or removed token, breaking API change, theme change | RFC first: problem, proposal, migration path, before and after, cost, alternatives |
+A changelog, before/after images, or a decision log can help when users and maintainers need that evidence. Do not require them for every edit if the project has a lighter process.
 
-The RFC is short: one page, five headings. It exists so the decision is written down, not to
-add ceremony.
+## 3. Review and verification
 
-Every accepted change gets a changelog line in the same pull request. A visual change carries
-a before and after image.
+Choose checks based on the changed surface and risk. They may include design-token use, relevant states, rendered contrast, keyboard and focus behavior, supported themes, localization, reduced motion, tests, documentation, or visual comparison. Verify only applicable requirements; state what could not be checked rather than treating absence of evidence as a pass.
 
-## 3. Review before merge
+An implementation-specific review checklist is useful when it prevents real regressions. Avoid requiring all themes, locales, states, or screenshots for a change that cannot affect them.
 
-Run this gate on every change. It is the same floor as the design skill.
+## 4. Versioning and compatibility
 
-- [ ] Tokens only: no raw hex, `rgb()`, `hsl()` or off-scale `px` in a component.
-- [ ] Every state the component can reach is rendered and specified.
-- [ ] Contrast measured on the rendered pairs, not the declared ones.
-- [ ] Focus visible at 3:1; keyboard path complete; names present.
-- [ ] Light and dark both checked; both themes render the component.
-- [ ] Longest string, pseudo-locale and RTL checked.
-- [ ] Reduced motion path present.
-- [ ] Documentation page updated, with the state matrix.
-- [ ] Changelog entry, and a deprecation note where something is replaced.
-- [ ] No unrelated refactor in the same change.
+Use the repository's versioning model. Semantic Versioning can help for a published package with a defined public API: compatibility-impacting changes, additive features, and fixes have different version implications. A design-only change may not map neatly to package semantics; document its impact on consumers instead of forcing a version table.
 
-A review that could not run a check says "Not verified". It never counts a missing check as a
-pass.
+For a breaking or migration-heavy change, identify affected consumers and offer an alias, migration note, codemod, or staged rollout when useful. Deprecation should communicate the replacement and expected timeline when one is known. Removal timing depends on the team's release policy and actual usage.
 
-## 4. Versioning
+## 5. Theming and documentation
 
-Version the system like a library.
+Document which roles can vary across themes and which are intentionally shared. Test relevant surfaces, states, contrast, and assets in supported themes where the change affects them. Dark mode may remap semantic roles; do not assume simple inversion. Theme switching should have a clear source of truth consistent with the application, whether system preference, user choice, or both.
 
-| Change | Version |
-|---|---|
-| Bug fix, documentation, internal refactor | Patch |
-| New component, new token, additive prop, new variant | Minor |
-| Renamed or removed token, removed prop, changed default, visual change that alters layout | Major |
+Documentation can be code-generated, hand-maintained, or split between sources. Define which is authoritative and keep the rendered docs aligned with implementation. Prioritize pages for components, patterns, and tokens that people actually use or need to discover.
 
-Rules:
+## 6. Keep the system useful
 
-- A breaking change is announced before it ships, with the migration path.
-- One breaking change per release, where possible, so a consumer can absorb it.
-- Pin consumers to a version range and let them upgrade deliberately.
-- The changelog names the token or component, the reason, and the replacement.
-
-## 5. Deprecation
-
-Never delete in silence.
-
-1. **Mark.** Add the deprecation in code and in the docs, with the replacement named.
-2. **Announce.** Changelog line plus a note to consumers, with the removal version.
-3. **Offer the path.** A codemod where the change is mechanical, a recipe where it is not.
-4. **Wait.** Keep the old path for the window the team agreed — a release train, not a date
-   nobody controls.
-5. **Remove.** In its own release, with the count of remaining consumers stated.
-
-A deprecated thing without a forward pointer is a trap, not a deprecation.
-
-## 6. Themeable and fixed
-
-Publish which tokens a theme may change and which it must not.
-
-- **Themeable:** surface, text, border, accent and status roles; radius scale; density.
-- **Fixed:** spacing scale, type scale, motion durations, the focus ring's contrast
-  requirement, the touch target floor.
-
-Every component is tested in every theme before merge. Dark mode is a role swap with
-re-measured contrast, never an inversion. Themed images are provided, not filtered.
-
-One switching mechanism only: `prefers-color-scheme`, or a `.dark` class with `color-scheme`,
-or `light-dark()`. Never a mix.
-
-## 7. Documentation as the source of truth
-
-- One index, one page per token family, one page per component, one page per pattern.
-- The token file generates the docs; hand-editing the generated file is a defect.
-- Every rule has an example. Every exception is written next to the rule it breaks.
-- A component with no page is not in the system, whatever the folder says.
-- Decisions go in a short decision log: date, decision, reason, alternatives. Future readers
-  need the reason more than the decision.
-
-## 8. Keeping it honest
-
-- Count adoption each release: screens using semantic tokens, components still holding raw
-  values, components used by nobody.
-- Delete unused tokens and components. An unused ramp is a decision nobody made.
-- Re-audit contrast, focus, states and both themes on a fixed cadence — each major release is
-  enough.
-- Treat a consumer's workaround as a finding about the system, not about the consumer.
-- The system serves the product. When it blocks a real need, extend it in one deliberate
-  change, rather than letting a local fork appear.
+Monitor real workarounds, duplicate patterns, unused tokens, and contribution friction. Remove or consolidate unused pieces when consumers and migration impact are understood. A local exception can reveal a gap in the system; it is not automatically misuse.
 
 ## Check
 
-1. An owner, a maintainer and a contribution path are named in writing.
-2. The RFC threshold is written down and used for breaking changes.
-3. Every merge runs the review gate, including both themes and the longest string.
-4. Versioning follows the patch / minor / major table, with one breaking change per release.
-5. Every deprecation names a replacement and a removal version.
-6. Themeable and fixed tokens are published; every component is tested in every theme.
-7. One theme-switching mechanism, and dark mode re-measures every pair.
-8. The docs are generated from one source, and every component has a page.
-9. A decision log holds the reason, not only the decision.
-10. Adoption is counted each release, and unused tokens are deleted.
+1. Does ownership match the number of teams and consumers?
+2. Is review effort proportional to risk and change reach?
+3. Are compatibility and migration considered for public changes?
+4. Are accessibility, theme, and localization checks tied to the changed behavior and applicable requirements?
+5. Is the source of truth for tokens and documentation clear?
+6. Do governance rules make the system more useful rather than adding ceremony?

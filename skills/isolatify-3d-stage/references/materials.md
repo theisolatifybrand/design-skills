@@ -1,18 +1,17 @@
 # Materials
 
-This file decides how a surface earns the word "real". Every recipe below follows one
-rule: **one physical cause drives colour, roughness, relief and light together.** If the
-surface looks wrong, fix the cause, not the bump map.
+This file collects procedural material techniques for particular scenes. They are implementation examples, not a universal recipe for realism. Adapt each technique to the asset and intended art direction. If a surface looks wrong, inspect geometry, material, lighting, environment, and texture together rather than assuming one cause.
 
 Values are in metres and linear colour unless stated. They come from measured scenes, so
-copy them before you tune them.
+treat them as scene-specific starting points and tune them to the asset, renderer, lighting, and intended shot.
 
 ## Metal
 
-### The build order
+### One Three.js studio-lighting example
 
-1. `metalness: 1`. `color` is the metal's F0 in linear:
-   `color.setRGB(r, g, b, LinearSRGBColorSpace)`. A bright base colour is white paint.
+This sequence is one way to stage reflective metal in a studio-like scene. It assumes a PBR-style material and a custom environment; adapt to supplied HDRIs, glTF assets, live lighting, renderer version, and the desired art direction.
+
+1. For an exposed pure metal, `metalness: 1` and a conductor base color in linear space can be a starting point: `color.setRGB(r, g, b, LinearSRGBColorSpace)`. Coatings, mixed materials, and stylized metals need other values.
 2. Environment is a real `Scene` of `MeshBasicMaterial` planes, `toneMapped: false`,
    radiance above 1, near-black background, captured with `PMREMGenerator.fromScene`.
    `renderer.toneMapping = NoToneMapping` while capturing.
@@ -43,8 +42,7 @@ copy them before you tune them.
 | Floor bounce | 9 × 9 | (0, −4, 0) | 0.18 / 0.12 / 0.07 |
 | Background | — | — | 0.045 / 0.050 / 0.060 |
 
-One bright window and one warm card are usually enough. Four cards with equal radiance give
-a flat, showroom look.
+This layout shows one bright window and several differently colored cards. The number, brightness, and shape of reflectors should match the intended environment; inspect the rendered metal rather than assuming a card count guarantees a particular look.
 
 ### Finishes
 
@@ -54,7 +52,7 @@ a flat, showroom look.
 | Brushed | 0.26 | 0.10–0.75 | 0.72 | `anisotropy` 0.85, streaks at 520 and 1500 cycles/unit |
 | Aged | 0.36 | 0.10–0.95 | 0.85 | Patina: metalness drops to 0.28, roughness +0.42, bump 0.9 |
 
-Intensity falls as roughness rises: a rough finish spreads the window and clips.
+The relationship between roughness, environment intensity, and visible highlights depends on renderer, material setup, and exposure; tune the pair in the rendered scene.
 
 Patina is not one big noise field. Multiply a large region mask by a fine fbm
 (~70 cycles/unit), add dust, and wear it off the bevels with
@@ -74,7 +72,7 @@ glint into an orange halo.
 | Liquid | Transmission 0.9–0.97, roughness 0.05–0.1, IOR 1.33–1.4, thickness equal to the body diameter, attenuation colour plus attenuation distance |
 | Label | Real label art as an alpha map, wrapped around the body, roughness ~0.45, depth write off |
 
-- **One transmission material per scene.** Two will cost the frame.
+- Multiple transmissive objects can add rendering cost, especially in pipelines that use additional passes. There is no universal per-scene count; measure the target scene.
 - **The liquid is the lens.** Attenuation distance decides how much of the page survives
   through it: too short and the object is opaque, too long and it is tinted plastic.
 - **Add an emissive term masked by view angle** so the liquid reads as backlit, and keep the
@@ -82,6 +80,8 @@ glint into an orange halo.
 - **Glass needs something behind it.** Refraction of a flat stage colour is invisible.
 
 ## Wood
+
+The following is an implementation-specific procedural shader example; adapt its frequency, texture resolution, and material parameters to the wood species, asset scale, and renderer version.
 
 `MeshPhysicalMaterial({ color: 0xffffff, roughness: max(0.43, r), ior: 1.43,
 specularIntensity: 0.72 })`, patched with `onBeforeCompile` on `map_fragment`,
@@ -125,6 +125,8 @@ IBL and tone mapping.
 
 ## Paper
 
+This bake pipeline is one procedural approach; a supplied scan, painted texture, or simpler shader may better fit another project.
+
 Bake four fields once into a half-float target: `R` height, `G` formation, `B` fibre,
 `A` fleck. Paint the mask in Canvas 2D (`R` tear strip, `G` silhouette + fibres, `B` ink
 halo, `A` blurred shadow) and merge it through `getImageData` into a `DataTexture` with rows
@@ -149,6 +151,8 @@ flipped and `flipY: false`.
 
 ## Cloth
 
+This is one procedural drape example. Tune mesh density, UVs, fold detail, and filtering to the garment, view distance, simulation, and renderer.
+
 - **Grid:** 160 × 120 (≈21k vertices, 45k triangles) for a 2.0 × 1.95m sheet.
 - **UV is rest metres.** Rebuilding UVs from arc length makes the weave crawl.
 - **Crease octaves stay below 17 cycles/m**, scale 0.016, or the sheet moirés.
@@ -156,28 +160,26 @@ flipped and `flipY: false`.
 - **`normalBias`, not `bias`**, for shadow acne on double-sided sheets.
 - **Backlight tint** `(1.7, 1.2, 0.85)`. At `(2.1, 1.35, 0.72)` backlit cloth glows orange.
 
-## The lifecycle rule
+## Lifecycle considerations
 
-Applies to every material in this file.
+For animated scenes or interactive materials, consider the behaviors relevant to the implementation:
 
-| Condition | Behaviour |
+| Condition | Behavior to consider |
 |---|---|
-| `prefers-reduced-motion: reduce` | Render one designed still at a stated time, stop the loop, keep controls live |
-| Resumed from hidden tab | Reset the time base, do not jump |
-| Frame delta | Clamp `dt` to 1/30s |
-| Sustained slowness | 60-frame average above 26ms → step dpr down by 0.25, floor at 1 |
-| Resize | Size from a `ResizeObserver`, never a one-off window read |
-| At rest | Render zero frames |
+| `prefers-reduced-motion: reduce` | Offer a stable or calmer treatment while preserving useful controls and information |
+| Resumed from hidden tab | Avoid surprising time jumps if the scene is time-based |
+| Frame delta | Clamp or otherwise handle large time steps if simulation stability requires it |
+| Sustained slowness | Adapt quality based on measured performance and acceptable visual trade-offs |
+| Resize | Keep the renderer aligned with the layout using the project's resize mechanism |
+| At rest | Pause unnecessary work when the scene and renderer permit it |
 
 ## Check
 
-1. Is there one physical cause per material, or two unrelated textures?
-2. Is metal `metalness: 1` with an F0 base colour in linear?
-3. Is the environment a captured scene with radiance above 1, not a uniform sky?
-4. Is roughness varied across the surface, and faded by pixel footprint?
-5. Is every arris bevelled, at 1–3mm and 3–5 segments?
-6. Is there exactly one transmission material per scene?
-7. Does the glass have something behind it to refract?
-8. Are the bevel-adjacent values (chamfer 5.5%, ringFreq from real spacing) respected?
-9. Does reduced motion still render one designed still?
-10. Does the scene render zero frames when nothing moves?
+1. Do the material cues fit the real object or intended art direction at the target scale?
+2. Are units, color space, and renderer assumptions understood?
+3. Do reflective surfaces have an environment that supports the desired appearance?
+4. Are roughness, texture, and geometry details appropriate rather than arbitrary embellishment?
+5. Were transmission, post-processing, and animation costs measured when relevant?
+6. Does the reduced-motion or static path preserve useful content and controls?
+7. Are resize, visibility, and resource cleanup behaviors correct for this scene?
+8. Were material values and visual quality checked under the intended camera and lighting?

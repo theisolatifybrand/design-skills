@@ -1,178 +1,58 @@
 # Layout
 
-This file decides the grid, the space, the composition and the behaviour under pressure:
-where things sit, what holds together, and what happens at 320px, at 200% zoom, with
-German copy and a 60-character email. Canonical values are in
-`references/craft-floor.md`; this file is the working method.
+Compose around the content, task, brand, and interface behavior. Existing project conventions and relevant user needs take precedence over the example values below. For an in-depth responsive review, use `../../isolatify-critique/references/viewport-audit.md`.
 
-## 1. One grid, one scale
+## 1. Grid and spacing
 
-- **8pt base**, with 4 for fine work: `4 8 12 16 24 32 48 64 96 128 192`.
-- Every gap, pad and margin is a step on that scale. 37px and 15px are defects.
-- Density-dialled variant: 8/12/16/24 for dense product UI, 24/32/48/64/96 for editorial.
-- **One step per nesting level.** A card inside a section inside a page does not gap the
-  same value at all three levels.
+Use a spacing scale when it improves consistency. Extend the project's scale if it works; do not force every gap, optical adjustment, or one-off layout value onto one fixed grid. Keep related elements visually grouped and make the relationship between within-group and between-group spacing clear.
 
 ```css
 :root {
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
-  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
-  --space-9: 96px; --space-10: 128px;
-  --shell: 1280px;      /* outer shell */
-  --content: 960px;     /* text and composition cap */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
+
+.shell {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
 }
 ```
 
-## 2. Grouping and proximity
+These are example values, not required tokens. Use spacing, alignment, background, and borders to establish grouping; cards and dividers are options, not default wrappers.
 
-- **Space before borders.** Separate with air first, a tint second, a line or a box last.
-- Inner gap ≈ 8px, outer gap ≈ 32px. Between-group must be **at least 2× within-group**.
-- A heading sits closer to its own text than to the block above it. If the computed values
-  say otherwise, the heading belongs to the wrong block.
-- One project spacing step per nesting level, and a small set of shared edges everything
-  aligns to. A single 4px drift off the shared left edge reads as careless.
-- Group with **space first, background shape second, separator lines last.** A card is not
-  the default wrapper for a paragraph.
+## 2. Hierarchy and reading measure
 
-## 3. Section rhythm
+Choose a content width that fits the text, language, and task. Long-form reading often benefits from a narrower measure than a dashboard or data table. Let media extend beyond the text column when it supports the composition. Avoid both unbroken line lengths that burden reading and arbitrary constraints that waste space.
 
-- **Alternate dense and open.** A page of equal sections is a list.
-- Marketing sections hold **0.45–1.25 screens** of content, with about **a quarter screen**
-  between them.
-- A section under ~360px of content merges with its neighbour or gains its picture;
-  495–708px is one screen; 708–1320px has no valid height and must be cut, split or
-  restructured.
-- The hero fills the first screen with nothing of the next section visible.
-- Density within one surface stays consistent. A region **3× denser** than its neighbours
-  needs a reason.
+Use grid tracks and flex children that can shrink where content requires it (`minmax(0, 1fr)` and `min-width: 0` are often useful). Give long strings a deliberate wrapping or scrolling behavior instead of allowing accidental overflow. These techniques are remedies for specific layout behavior, not universal declarations that all tracks must use one syntax.
 
-## 4. Content width
+## 3. Responsive composition
 
-- Cap the reading column: **840–1040px** on large screens for composition, and 45–75
-  characters for text (see `references/typography.md`).
-- Endless-width text lines are unreadable. A dashboard that fills 2560px without a cap is
-  a defect, not a feature.
-- Let media go full-bleed while the text keeps its column. Containment is for reading;
-  bleed is for emotion.
+Choose breakpoints from the layout and content, not a device list alone. Test the widths where the composition changes and representative widths on each side. Recompose where needed: change order, density, alignment, or interaction only when it helps the task. A narrow screen need not mimic the desktop layout, but it should preserve essential meaning and actions.
 
-## 5. Grid recipes
+WCAG 2.2 SC 1.4.10 (AA) generally requires reflow at 320 CSS px width, with exceptions for content that requires two-dimensional layout. SC 1.4.4 (AA) covers resizing text to 200% without loss of content or functionality. Check these criteria and exceptions when evaluating conformance; they do not prescribe one universal test device list.
 
-```css
-.shell    { max-width: var(--shell); margin-inline: auto; padding-inline: var(--space-5); }
-.cols-12  { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
-.cols-fit { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-6); }
-.split    { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); }
-```
+Consider long translated strings, right-to-left direction, keyboard focus, safe areas, and virtual keyboards when they matter to the product. Logical CSS properties help layouts adapt to writing direction. Mirror only interface elements whose meaning depends on direction.
 
-- **`minmax(0, 1fr)` for any track that holds text.** A bare `1fr` will not shrink below
-  its content and pushes the grid out of the viewport.
-- **`min-width: 0`** on shrinking text children. **`flex-shrink: 0`** on icons, avatars and
-  checkboxes.
-- Prefer `auto-fit` with a real minimum over three fixed column counts.
-- Container queries for components: `@container`, not a viewport `@media`. Note that
-  `container-type: inline-size` collapses a shrink-to-fit box to zero width — set a width
-  or a max-width first.
+## 4. Viewport and scrolling behavior
 
-## 6. Control clearance
+Use dynamic viewport units or container sizing where browser chrome makes fixed viewport units unsuitable. `100dvh` may help with dynamic mobile viewports, while `100%` can avoid some `100vw` scrollbar overflow; test behavior in the target browsers. Reserve safe-area insets for controls that approach device edges. Make scroll regions and sticky content understandable and operable, and verify focus is not obscured.
 
-- Bordered or filled controls: **12px** minimum between them.
-- Borderless text and icon buttons: **24px** between the visible glyphs.
-- Unrelated groups: **24px+**.
-- Controls must be distinguishable from content: a background, a border, an underline, or
-  a consistent zone such as a toolbar.
-- Hit areas may extend past the visible box with a pseudo-element — never `padding` on the
-  input itself, which changes the layout.
+A horizontally scrolling region can be appropriate for tables or collections. Make the interaction discoverable and preserve keyboard/touch access. Do not hide accidental overflow as a substitute for finding its cause; intentional clipping and full-bleed artwork can be valid when they do not hide needed information.
 
-## 7. Breakpoints come from content
+## 5. Content and visual rhythm
 
-- Move a breakpoint when the layout stops fitting, not at a device width.
-- **Test both sides of every breakpoint:** the value and one pixel less (768 and 767). That
-  is where squeezed and stretched layouts break.
-- Standard sweep: **320, 390, 768, 1024, 1440, 1920**, plus landscape 844×390.
-- Window classes, if the project follows them: 600 / 840 / 1200 / 1600.
-- Use `clamp()` for fluid type and space instead of a breakpoint per size.
-
-## 8. Viewport and safe areas
-
-- **`100dvh`, never `100vh`** on mobile. `100%`, never `100vw`.
-- `viewport-fit=cover` plus `env(safe-area-inset-*)` for edge-anchored controls.
-- Content bleeds to the edge; controls float inside the margins and safe areas.
-- Sticky chrome needs `scroll-padding-block-start` equal to the header height, so an
-  anchor or a focused element is never hidden behind it.
-- Overlay scroll containers need `overscroll-behavior: contain`.
-
-## 9. Logical properties and direction
-
-- Use logical properties for anything that mirrors: `margin-inline-start`,
-  `padding-block-end`, `inset-inline-*`, `text-align: start`.
-- Physical `left`/`right` only for safe-area geometry, plus a `[dir="rtl"]` override.
-- **Visual order equals DOM order.** No `order`, `row-reverse` or grid-placement tricks to
-  fix a reading sequence. Fix the markup.
-- Mirror only reading-direction icons. Never mirror clocks, media controls, checkmarks,
-  numbers or logos.
-
-## 10. Hidden content needs a cue
-
-- A scroll container shows a peeking item **16–32px** past the edge, so the eye knows there
-  is more.
-- A disclosure names what is hidden: "Show 12 more results", not "More".
-- Scroll containers with no focusable child get `tabindex="0"` and a region name, so a
-  keyboard user can reach them.
-- Nothing important sits behind a hover that a touch device cannot produce.
-
-## 11. Plan for growth
-
-- **`min-height`, never a fixed `height`**, on anything containing text.
-- `max-width` plus wrapping, not a wider container, for long labels.
-- Test with real strings: a 60-character email, an ID with no spaces, a 1,000-row table,
-  emoji, RTL, and German (+30–40% length) or Finnish (+30–40%).
-- **A one-word button label is the riskiest element on the screen.** Give it room.
-- Check 200% text zoom and 320px width. Both must keep every action reachable, with no
-  horizontal scroll.
-- Never park a critical action where the on-screen keyboard, zoom or a resize clips it.
-
-## 12. Composition
-
-- **One strong edge.** Pick a shared alignment line and let the page hang from it. Equal
-  margins on every side read as a template.
-- **One deliberate grid break per page:** a headline crossing the column, an image bleeding
-  off the edge, a caption in the margin. One, not five.
-- **Edge tension:** type runs close to the viewport edge, then the next section gets air.
-- **Overlap is depth:** type over image, object over type, card over rule.
-- **Density curve:** loud → quiet → loud. Never loud → loud → loud.
-- **Responsive is a re-composition, not a shrink.** Decide what mobile keeps — the anchor,
-  the headline, the action — and drop the rest without apology.
-- Section order comes from the reader's questions, never from a template.
-
-## 13. Failure list
-
-- Horizontal scroll at 320px, 200% zoom or with German copy.
-- `overflow-x: hidden` on the root used as a fix.
-- Fixed `height` on a text container, or `100vh` on mobile.
-- `width: 100vw`, a `1fr` track holding text, or an ellipsis in a flex child without
-  `min-width: 0`.
-- Equal margins everywhere; centred everything; no shared edge.
-- **Cardification:** every paragraph in a rounded card.
-- **Zigzag monotony:** three or more consecutive left/right splits.
-- Section-header formula repeated: eyebrow, headline, paragraph, cards.
-- Bento cells used as filler.
-- A device-width breakpoint, or `display: none` on content to make a layout fit.
-- Sticky header with no `scroll-padding-block-start`.
-- Visually reordered content that does not match the DOM.
+Let section size and density follow the content. Alternation, repetition, a dramatic full-bleed chapter, a quiet pause, or equal-height cards may all be right for the story. Use a repeated section pattern when it helps scanning; vary it when the content's hierarchy genuinely differs. Avoid decorative numbers, margins, overlaps, or asymmetry that do not support meaning.
 
 ## Check
 
-1. Every gap and pad is a step on the scale; 1–2px optical nudges are the only exception.
-2. Inner gap smaller than outer gap, and headings closer to their own text.
-3. Sections alternate density and hold 0.45–1.25 screens.
-4. Text capped at 45–75 characters; composition capped at 840–1040px.
-5. No track holding text uses a bare `1fr`; long strings test clean.
-6. Breakpoints tested at N and N−1, plus 320, 390 and 1920.
-7. `100dvh`, `100%`, safe-area insets and `scroll-padding` set where needed.
-8. Nothing important is hidden behind hover, a scroll edge, or a sticky header.
-9. German copy, a 60-character email and 200% zoom keep the layout intact.
-10. One shared edge, one deliberate break, and a mobile composition that was re-decided.
-
-Space values are graded in `references/craft-floor.md`. Type and colour rules live in
-`references/typography.md` and `references/colour.md`. Layout failures at other widths are
-listed in the viewport audit inside `isolatify-critique`.
+1. Does the layout make grouping, reading order, and primary actions clear?
+2. Are width, density, and measure appropriate to this content and task?
+3. Do long strings, zoom, directionality, and relevant input methods behave appropriately?
+4. Were applicable resize/reflow criteria evaluated with their exceptions?
+5. Are clipping, scroll regions, sticky layers, and safe areas intentional and usable?
+6. Are layout values grounded in the project or artifact rather than a fixed recipe?

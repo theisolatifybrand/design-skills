@@ -1,122 +1,43 @@
 # Gestures
 
-A dragged element is a physical object. It tracks the hand one-to-one, it is thrown with the
-hand's velocity, and it stops where physics says it should. Two phases, never mixed: **track**
-and **release**.
+A gesture should feel connected to the input, remain understandable, and hand off cleanly when released. Direct manipulation often benefits from close pointer tracking, but the exact behavior depends on the object, gesture, device, and product. The patterns and numbers below are examples to test—not universal requirements.
 
-## The two phases
+## 1. Tracking and release
 
-| Phase | Driver | Behaviour |
-|---|---|---|
-| **Track** | Pointer move | 1:1 with the pointer. No easing, no spring, no keyframe. |
-| **Release** | The release velocity | Physics: spring, momentum projection, or a snap |
+During a direct drag, update position from the pointer's movement and keep the grab offset stable so the element does not jump. Smoothing can be appropriate for camera or object motion, but can make a UI drag feel detached if the element visibly lags behind the finger. On release, use the chosen behavior: settle, snap, dismiss, or continue with measured momentum.
 
-- During track, disable transitions on the moving element (`data-swiping` + `transition: none`).
-- Never use a keyframe in either phase. Keyframes restart from zero.
-- The element dismisses along the axis it entered on, and along the axis it was dragged.
-- Keep a short history of positions and timestamps so the release has a velocity.
+Pointer capture can preserve a drag when the pointer leaves the target. Handle cancellation, lost capture, multi-touch, and interrupted gestures where relevant. Prevent text selection or native scrolling only in the region and gesture direction that the interaction actually owns. Preserve page scroll and browser navigation elsewhere.
 
-## Implementation essentials
+## 2. Decide the movement contract
 
-```js
-onPointerDown(e) {
-  if (isDragging) return;              // multi-touch guard
-  el.setPointerCapture(e.pointerId);   // the pointer stays ours outside the element
-  grabOffset = e.clientY - el.getBoundingClientRect().top; // honour where the hand landed
-  isDragging = true;
-}
-```
+For each gesture, specify:
 
-- Pointer capture, or the drag dies when the finger leaves the element.
-- Multi-touch guard, or a second finger teleports the element.
-- Grab offset, or the element jumps to centre under the finger.
-- Move inside the sheet must scroll, not drag: a scroll container inside a draggable needs
-  `overscroll-behavior: contain`.
-- Drag is never the only way to do the thing. WCAG 2.5.7: every drag needs a single-pointer
-  alternative — a close button, a menu item, a keyboard path.
+- what starts it, and which pointer or touch owns it;
+- the axis or region it controls;
+- the behavior at boundaries;
+- what release does, including snapping or momentum if used;
+- how cancellation, reversal, and a second input behave;
+- how to complete the same task without the gesture when required.
 
-## Dismissal thresholds
+A dismissal threshold or velocity can be useful, but tune and test it for the element size and task. Do not dismiss solely by velocity if that would make the result surprising or unsafe. A spring is one option for settling; a direct or timed transition may better suit other interactions.
 
-| Test | Value |
-|---|---|
-| Distance | 40–50% of the travel |
-| Velocity, px per ms | `Math.abs(distance) / elapsedMs > 0.11` dismisses regardless of distance |
-| Velocity, px per second (Motion) | `info.velocity.y > 500` |
-| Direction hysteresis before committing | ~10px |
-| Tap hit padding | ~10px |
-| Minimum hit target | 44×44px |
+## 3. Platform and accessibility
 
-Distance alone feels sticky; velocity alone feels twitchy. Use both: dismiss if either passes.
+WCAG 2.5.7 (AA) requires functionality that uses a dragging movement to have a single-pointer alternative that does not require dragging, unless an exception applies. Consider buttons or menus for moving items, and other suitable alternatives for the actual task. Keyboard support may also be needed based on the component and applicable requirements.
 
-## Momentum projection
+Target-size requirements depend on the conformance level and applicable exceptions. WCAG 2.5.8 (AA) specifies a 24 by 24 CSS-pixel minimum or spacing alternatives, with exceptions; 44 by 44 is the enhanced target-size criterion in 2.5.5 (AAA), not a universal AA floor. Larger targets can still be a useful product choice, especially on touch devices. Check the required conformance target and platform guidance.
 
-When the gesture throws the element, decide the target from the projected resting point, not
-from where the finger let go.
+Gate hover-only behavior to hover-capable inputs when relevant, but do not make hover the only way to discover or operate a control. Keep focus visible and state available without motion. Respect `prefers-reduced-motion` where movement may cause discomfort; provide a path that preserves task completion and meaning.
 
-```
-project(v) = (v / 1000) * d / (1 - d)        // d ≈ 0.998; 0.99 is snappier
-target     = nearest snap point to (current + project(releaseVelocity))
-```
+## 4. Testing
 
-Then hand the release velocity to the spring:
-
-```
-initialVelocity = gestureVelocity / (target - current)
-```
-
-Without the handoff the element leaps to the target instead of continuing. Set
-`dragMomentum` off when a custom release spring follows, or the two fight.
-
-## Rubber-banding
-
-At a boundary, resist progressively instead of stopping dead.
-
-```
-offset = (overshoot * dim * 0.55) / (dim + 0.55 * Math.abs(overshoot))
-```
-
-`dragElastic ≈ 0.2` is the library equivalent. Bound the drag with real constraints from a
-ref or the viewport, and never let the element escape its container.
-
-## Linked values
-
-Derive dependent motion from the drag progress instead of animating it separately:
-
-```js
-const overlayOpacity = useTransform(y, [0, drawerHeight], [1, 0]);
-```
-
-One source of truth means no drift when the drag reverses.
-
-## Sheets and drawers
-
-- Enter with `--ease-drawer` over 500ms for a full-width edge sheet; 200ms with `--ease-float`
-  for a small floating drawer.
-- A hand can always grab it, so the enter must be interruptible: a spring, or a transition, not
-  a keyframe.
-- Dismissal: pass the threshold, release with velocity, press Escape, or press the close
-  control. All four work.
-- On release below the threshold, spring back with bounce 0 — no force was applied.
-- Test on a real phone. A desktop trackpad will make any threshold feel correct.
-
-## Hover and press
-
-- Press feedback starts on pointer-down, at `scale(0.97)` over 160ms, on `:not(:disabled)` only.
-- Hover styling sits behind `@media (hover: hover)`: touch devices latch `:hover` after a tap.
-- Disable the double-tap zoom artefact on controls that draw their own pressed state:
-  `-webkit-tap-highlight-color: transparent`.
-- Magnetic or pointer-follow effects: one element, small range, and never on text. Leave them
-  out under reduced motion.
+Test likely input paths for the feature: mouse, touch, pen, keyboard, or assistive technology. A real device is valuable when touch behavior, browser gestures, or physical performance matter; if unavailable, report the limitation. Check cancellation, boundaries, repeated input, and the non-drag alternative where applicable.
 
 ## Check
 
-1. Track is exactly 1:1 with no easing, spring or keyframe.
-2. Release is seeded with the measured velocity.
-3. Pointer capture, multi-touch guard and grab offset are all present.
-4. Dismissal checks both the 40–50% distance and the 0.11 px/ms velocity.
-5. Momentum uses the projection formula and hands velocity to the spring.
-6. Boundaries rubber-band with the 0.55 formula or `dragElastic ≈ 0.2`.
-7. Every drag has a non-drag alternative: button, menu item or keyboard path.
-8. Hit targets are at least 44×44px, with ~10px of padding on small controls.
-9. Hover is gated behind `@media (hover: hover)`, and press starts on pointer-down.
-10. The gesture was tried on a real touch device, or the report says it was not.
+1. Does the gesture track the user's intent without unexpected jumps or lag?
+2. Are release, cancellation, bounds, and interruption behavior defined?
+3. Are browser scrolling and other native gestures preserved outside the owned interaction?
+4. Is a single-pointer alternative provided when required by WCAG 2.5.7?
+5. Are target-size claims tied to the actual conformance criterion and exceptions?
+6. Were relevant input methods and device behaviors tested or marked unverified?

@@ -1,23 +1,19 @@
 # Landing copy
 
-This file decides the copy of a persuasion page: the order of the argument, the headline, the
-proof, the objections and the calls to action. It assumes the reader is interested but not
-convinced, and that one action is worth more than the rest.
+This file offers a conversion-oriented structure for a single-offer persuasion page. Adapt it
+to the actual audience, traffic source, evidence, and decision complexity; a multi-offer or
+editorial page may need a different hierarchy.
 
-## 1. One offer, one audience, one action
+## 1. Offer, audience, and action
 
-Write these three before any sentence:
-
-- **Offer:** one thing. Two offers on one page halve both.
-- **Audience:** one reader, described in their own words.
-- **Action:** one primary action, repeated, never competing.
-
-Every section either moves the reader toward that action, or answers the objection that stops
-them. If it does neither, cut it.
+For a focused landing page, clarify the primary offer, intended audience, and next action before
+writing. If the page serves several audiences or offers, make the hierarchy explicit rather than
+forcing everything into one CTA. Keep sections that help the reader decide; remove material
+that does not serve their needs.
 
 ## 2. The above-fold checklist
 
-All five, in the first screen, in this order of importance:
+Use the following as a prioritization aid, not a five-item requirement. The most useful first-screen content depends on the offer, the reader's prior knowledge, the viewport, and the available proof:
 
 1. A headline with the outcome and the audience.
 2. A subhead that clarifies, not repeats, the headline.
@@ -25,8 +21,7 @@ All five, in the first screen, in this order of importance:
 4. One proof signal — a figure, a name, a result, a real artifact.
 5. A hero visual that shows the product, place or work.
 
-Nothing from the next section should peek in. The reader must reach the action without
-scrolling.
+Avoid accidental clipping; whether to hint at more content or place an action below the fold is a layout and audience decision.
 
 ## 3. Headline formulas
 
@@ -40,24 +35,22 @@ Forms, not fill-in-the-blanks. Pick the one the product can actually support.
 | `{Number} {thing}, {qualifier}` | "Sixty hives, one valley" | The fact is the story |
 | `{Verb} {object}` | "Read the harvest report" | The action is the page |
 
-Test a headline by asking what a competitor could also say. If they could, it is not yours.
-Add the fact, the place, the number or the constraint that only this product has.
+Test whether the headline could describe many alternatives. If it is generic, add a sourced detail, perspective, or constraint that makes this offer clearer.
 
-## 4. One hard fact on the first screen
+## 4. Evidence and specificity
 
-A specific number, place, material or limit beats any adjective. "Sixty hives on Valley Lane"
-is a fact. "Artisan quality" is a mood.
+A sourced detail can make an offer more concrete than a broad adjective. Use a number, place, material, limit, example, or other form of evidence only when it is accurate and useful to this reader.
 
 Rules:
 
-- The fact must come from the brief. If there is no brief, mark the assumption.
-- No round figures ("10,000+ customers", "99.9% uptime") unless the source gave them.
-- Put the figure in the sentence it proves, not in a strip of three under the hero.
-- One fact per claim. A claim with three numbers proves none of them.
+- Claims and figures should come from the brief, supplied product materials, or another reliable source. If a material detail is uncertain, ask, qualify it, or omit it; mark assumptions.
+- Do not invent or imply precision for round figures (for example, "10,000+ customers" or "99.9% uptime").
+- Place evidence near the claim it supports; a compact metric group can work when comparison is the point.
+- Keep each claim interpretable; use multiple figures when they genuinely add evidence.
 
 ## 5. Specificity
 
-Vague copy is safe copy, and safe copy does not sell.
+Specific copy can help a reader judge fit, but only when the detail is relevant and true.
 
 | Instead of | Write |
 |---|---|
@@ -82,28 +75,16 @@ Pick the layout before writing, and say why:
 | **C. Direct** | Hero, three points, proof, CTA | Traffic is high-intent and the offer is short |
 | **D. Compare** | Hero, comparison table, proof, FAQ, CTA | The reader is already comparing alternatives |
 
-Section order for a typical page:
+A focused page may include a hero, explanation of the offer, outcomes, how it works, evidence, objections, FAQs, a next action, and practical footer information. Choose what answers the reader's real questions; several items can be combined or omitted when they add no value. Section count, order, and repeated actions depend on offer complexity, traffic, and the reader's needs.
 
-1. Hero — headline, subhead, action, proof, visual.
-2. Problem — the reader's situation, in their words.
-3. Solution — what the product does about it.
-4. Benefits — 3–5 outcomes, each with a fact. Not features restated as benefits.
-5. How it works — three steps, verb-led.
-6. Proof — a result, a quote from the brief, a named client, a real artifact.
-7. Objections — price, effort, risk, switching, support. One section, not a footnote.
-8. FAQ — 6–12 real questions, answered plainly, in question and answer form.
-9. Final action — the same action as the top, in the same words.
-10. Footer — legal, contact, the one thing that did not fit above.
-
-Build section by section. Never rebuild the whole page for one iteration.
+Iterate at the smallest scope that can test the hypothesis; larger rewrites are appropriate when the structure itself is the problem.
 
 ## 7. Proof
 
-- Proof sits next to the claim it supports. A logo wall under a headline proves nothing.
-- Quotes come from the brief, word for word. Never write a testimonial, never polish one.
-- Name the client if you may. A real name beats "a leading retailer".
-- A number without a source is decoration. Show the source or drop the number.
-- Never invent a customer, a review, an award, a certification or an activity feed.
+- Place evidence near a claim when proximity helps readers assess it. Logos can provide useful context when authorized and accurately presented.
+- Use genuine, authorized quotes; preserve meaning and obtain approval before materially editing attributed words.
+- Identify customers when permission and context allow; anonymized descriptions can be appropriate when accurate.
+- Make the source or basis of quantitative claims clear where needed. Never invent a customer, review, award, certification, or activity feed.
 
 ## 8. Objections
 
@@ -122,17 +103,15 @@ An unanswered objection is the reason a page with good copy still converts badly
 ## 9. Calls to action
 
 - Verb + what they get: "Start free trial", "Get the checklist", "Book a fitting".
-- Never "Learn more", "Submit", "Click here", "Let's go".
-- One primary action per view. A secondary action may exist, but it must be visually and
-  verbally quieter: "See the pricing" beside "Start free trial".
-- The same action keeps the same words all the way through: hero, mid-page, footer, email,
-  confirmation.
+- Generic labels such as "Learn more", "Submit", or "Click here" may be unclear; use them only when surrounding context makes the destination or action obvious.
+- Make the primary action clear. Secondary actions are appropriate when they serve a distinct and important reader need.
+- Keep the primary action recognizable across repeated placements; exact wording may change when the surrounding context or confirmation state requires it.
 - The confirmation uses the same verb: the button says "Book a fitting", the toast says
   "Fitting booked".
 
 ## 10. Message match
 
-The page must continue the sentence the reader arrived with:
+Keep the page consistent with the message and expectation that brought the reader there:
 
 - Mirror the ad, search term or referral headline in the hero.
 - Keep the offer identical between the ad and the page. A changed price or promise on arrival
@@ -153,21 +132,21 @@ The page must continue the sentence the reader arrived with:
 
 - Title, meta description and `og:image` in the product's voice, not the model's.
 - FAQ in plain question and answer form, matching what a person would type.
-- One `h1`. Heading levels descend. No decorative headings.
+- Use a clear page title and a logical heading structure. A single `h1` is a common SEO and authoring convention; follow the document and framework requirements for the project.
 - No keyword stuffing: one term per concept, used as a person would say it.
 - Real internal links with destination-naming text.
 
 ## Check
 
-1. Is there one offer, one audience and one action, written down?
-2. Does the first screen carry all five above-fold elements?
-3. Does the headline name the outcome and the audience, and could a competitor not say it?
-4. Is there one hard fact on the first screen, sourced from the brief?
+1. Are the offer, audience, and most useful next action clear for this page?
+2. Does the first screen prioritize the information this reader needs?
+3. Is the headline specific and accurate for this offer?
+4. Is any evidence used relevant and traceable to a source?
 5. Is any claim still vague where a specific number exists?
 6. Is every missing number either a marked placeholder or a plainer sentence?
 7. Does proof sit next to the claim it supports, with no invented customer or quote?
 8. Is every real objection answered in its own section?
-9. Does every CTA use verb + value, with one primary action per view?
+9. Are the calls to action clear and prioritized without hiding legitimate alternatives?
 10. Does the hero continue the sentence the reader arrived with?
 11. Is every number, name and quote traceable to the brief?
 12. Would a reader know what to do next after one screen?

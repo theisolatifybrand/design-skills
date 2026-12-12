@@ -1,36 +1,33 @@
 ---
 name: isolatify-system
-description: "Build, audit and extend a design system: tokens, components, icons, themes, localisation and governance. Use when the user asks for design tokens, a component library, theming, dark mode, 'make it consistent', 'our buttons are all different', 'set up our design system', 'document this component', an icon set, RTL or localisation, Figma variables, Storybook, a handoff, or a migration away from hardcoded values. Inventories what already exists before inventing anything, keeps one semantic tier between primitives and components, specifies behaviour and every state, and reports what changed, what was migrated and what was not verified."
+description: "Build, audit and extend a design system: tokens, components, icons, themes, localisation and governance. Use when the user asks for design tokens, a component library, theming, dark mode, 'make it consistent', 'our buttons are all different', 'set up our design system', 'document this component', an icon set, RTL or localisation, Figma variables, Storybook, a handoff, or a migration away from hardcoded values. Inventories what exists, recommends an appropriately scoped token model, specifies relevant behavior and states, and reports what changed, what was migrated and what was not verified."
 license: MIT
 compatibility: "Any agent that reads SKILL.md (Claude Code, Codex, Cursor, Windsurf, Antigravity, Copilot, Gemini CLI, Muse and more). No runtime dependency."
 metadata:
-  version: "2.0.1"
+  version: "3.0.0"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---
 
 # Isolatify System
 
-A design system is not a library of components. It is the set of decisions a team is no
-longer allowed to make twice.
+A design system is more than a component library: it helps a team make recurring decisions consistently, without freezing choices that should stay specific to a product or context.
 
-This skill builds and repairs that set: tokens with one naming grammar, components that
-specify behaviour and every state, icons with one stroke logic, themes that repoint aliases
-instead of editing components, text that survives translation, and the governance that keeps
-all of it from drifting after the first sprint.
+This skill helps build and repair that set: tokens with coherent names, components whose
+relevant behavior is documented, icons that belong together, themes that avoid unnecessary
+component edits, text that survives translation, and governance proportionate to the system.
 
 **The system serves the product.** A system that is beautiful and unused has failed. Start
 from what the product already ships, not from a blank folder.
 
-Read the craft floor of the design skill, its `craft-floor.md` reference, before you write a
-single token. That file is the floor. This skill is the structure.
+Consult the design skill's `craft-floor.md` when a visual token decision needs that guidance;
+use existing product and platform conventions where they are more appropriate.
 
 ---
 
-## 0. Ask first (hard gate)
+## 0. Inventory before changing
 
-**Do not invent a system before you inventory the one that exists.** Your first message is
-the questions, or a short inventory proposal when the answer is already in the repo.
+Inspect the existing code, tokens, components, and docs before proposing system changes. Ask only for ownership, migration, or platform information that cannot be learned from the repository and would affect the plan. Do not block a focused, reversible fix on a formal interview.
 
 | Ask | Why it changes the answer |
 |---|---|
@@ -41,55 +38,43 @@ the questions, or a short inventory proposal when the answer is already in the r
 | Is there a brand document or only screenshots? | Screenshots give values, not rules |
 | What is the migration budget? | A piecemeal migration needs a different plan from a greenfield build |
 
-Rules for the gate:
-
-- Three or four questions in one message. Every question has a default, so the user can
-  answer only what they care about.
-- If the repo is available, read it first and ask only what the code cannot tell you.
-  Announce what you found: "`tokens.css` has 41 colours and 12 radii; `Button` has no
-  disabled state."
-- If the user says "just build it", declare your assumptions in one line each, then build.
-- Never rename or delete an existing token in the first pass. Add, alias, deprecate, migrate,
-  remove — in that order, across separate changes.
+Use the inventory to scope the work. Ask only about unknowns that materially change the recommendation; bundle related questions when useful. If the repository is available, inspect it before asking what the code can answer and summarize relevant findings. If the user asks you to proceed, state consequential assumptions briefly and build. For a migration, assess consumers, compatibility, and rollback before renaming or removing existing tokens; aliases or staged changes can help, but the sequence should fit the project's release process.
 
 ---
 
-## 1. The law
+## 1. System principles
 
-Ten rules. They are not suggestions. If one must break, say which and why.
+These are maintainability heuristics, not universal constraints. Adapt them to the product's scale, platform, brand, and delivery needs; distinguish project conventions from accessibility or technical requirements.
 
-1. **One seam.** Components reference the semantic tier only. Primitives exist for the
-   semantic tier to point at. This single seam is what lets a theme change without touching
-   a component.
+1. **A clear seam.** A primitive → semantic → component model is a useful default when it
+   makes change safer. Smaller systems may need fewer tiers; document any deliberate exception.
 2. **Names describe purpose, not appearance.** `color-text-secondary`, not `grey-500`.
    A name that says how it looks breaks the moment the look changes.
-3. **One word per concept.** Text, background, border, accent. Never `fg` beside `text`,
-   `primary` beside `brand`. Synonyms are findings.
-4. **No raw values in components.** No hex, no `13px`, no `rgba(0,0,0,.1)`. A hardcoded
-   value is a token that has not been named yet.
-5. **A component without states is not a component.** Default, hover, focus-visible,
-   active, disabled, loading, error, selected, read-only — the ones the code can reach.
+3. **Consistent vocabulary.** Prefer one name per concept within a product. Treat apparent
+   synonyms as findings to investigate; preserve distinctions that carry real meaning.
+4. **Use tokens where they pay off.** Repeated or theme-sensitive values usually belong in
+   tokens. A one-off value can be appropriate; do not create tokens without a reusable role.
+5. **Specify relevant states.** Document the states users can reach and the exceptional
+   states that matter. Avoid boilerplate states a component does not have.
 6. **Specify behaviour, not appearance.** Anatomy, variants, props, states, interaction,
    edge cases, accessibility. A screenshot is not a spec.
-7. **Delete unused tokens.** A ramp nobody uses is a decision nobody made.
-8. **Theme by repointing aliases.** Dark mode is a role swap with re-measured contrast, not
-   an inverted light ramp.
-9. **The floor still applies.** Contrast, focus, targets, reduced motion and text size are
-   laws here too, not per-component choices.
+7. **Prune carefully.** Remove unused tokens when they add maintenance cost and have no planned consumer; document deprecations before removal.
+8. **Theme at the right layer.** Semantic aliases often make theming easier; choose a theme model that matches the implementation and re-check relevant contrast.
+9. **Accessibility is part of the system.** Apply the criteria relevant to the product and stated conformance target. Token choices and implementation values are not themselves universal WCAG requirements.
 10. **Migrate in small changes.** One component, one screen or one token family per change,
     with a before and after you can look at.
 
 ---
 
-## 2. The three tiers
+## 2. A three-tier model (when useful)
 
 | Tier | Holds | Example | Who may use it |
 |---|---|---|---|
-| **1 Primitive** | Raw values, by hue or scale | `--blue-600: oklch(0.52 0.16 258)`, `--space-4: 16px` | Only tier 2 |
-| **2 Semantic** | Roles, by purpose | `--color-text-secondary`, `--space-inline-md`, `--radius-card` | Components, themes |
-| **3 Component** | One-off internal values | `--button-bg`, `--button-radius` | That component only |
+| **1 Primitive** | Raw values, often by hue or scale | `--blue-600`, `--space-4` | Usually tier 2 |
+| **2 Semantic** | Roles, by purpose | `--color-text-secondary`, `--space-inline-md`, `--radius-card` | Components, themes, as appropriate |
+| **3 Component** | Component-specific values when useful | `--button-bg`, `--button-radius` | That component |
 
-Naming grammar: `{category}-{property}-{concept}-{variant}-{state}`.
+A naming grammar such as `{category}-{property}-{concept}-{variant}-{state}` can help; adapt it to existing platform and product conventions. Example semantic names:
 
 ```
 color-text-primary
@@ -101,59 +86,43 @@ duration-normal
 ease-standard
 ```
 
-Components in code: `category/name/variant/state` — `button/solid/hover`. Props in camel
-case, CSS in kebab case. Assets: `icon-[category]-[name]-[variant]`.
-
-Full model, the Figma twin and the scale tables: `references/tokens.md`.
+Use the codebase's conventions for component names, props, CSS, and assets. See `references/tokens.md` for a flexible model and examples.
 
 ---
 
-## 3. Order of work
+## 3. A useful order of work
 
-Follow the order. Each step has a gate.
+A common sequence is to inventory first, then name and organize roles, specify shared components, document decisions, and migrate in bounded scopes. Adapt the order to dependencies, risk, and the user's request.
 
 | Step | Do | Gate |
 |---|---|---|
-| 1 | **Inventory** every colour, size, radius, shadow, duration and component in the code and the design file | A counted list, before any change |
-| 2 | **Name** the roles the product actually needs, in the product's words | Role inventory, no duplicates inside 0.02 ΔE |
-| 3 | **Tier** the values: primitive, semantic, component | Nobody in a component holds a raw value |
-| 4 | **Spec** the components that matter first, behaviour included | Eight-section spec per component |
+| 1 | **Inventory** the relevant tokens, components and conventions in the code and design files | A scoped, useful baseline |
+| 2 | **Name** the roles the product actually needs, in its own vocabulary | Names are understandable and duplicates investigated |
+| 3 | **Organize** reusable values into a model appropriate to the project | Reuse and theming needs are served without needless abstraction |
+| 4 | **Specify** components where a shared contract is useful | Relevant states and behavior are clear |
 | 5 | **Document** tokens, components and patterns in one place | A page a new hire can follow |
-| 6 | **Migrate** one family or one component at a time | Before/after evidence, old path deprecated |
+| 6 | **Migrate** a bounded scope at a time | Before/after evidence proportionate to risk; compatibility noted |
 
-Sequence inside a build: tokens → themes → primitives (button, input, link) → layout →
-composites (card, table, dialog) → patterns → docs.
+A focused change need not adopt a system-wide sequence.
 
-Do not rebuild a whole application in one change, and do not migrate and redesign at the
-same time. Refinement preserves; a redesign replaces.
+Avoid combining unrelated migration and redesign work when it would make review or rollback harder. A coordinated change can be reasonable when the scope and validation plan are clear.
 
 ---
 
 ## 4. Tokens
 
-Tokenise, at minimum: colour (palette plus surface, text, border, accent, status roles),
-spacing, typography (family, size, weight, line-height, tracking), radius, border width,
-elevation, motion (duration plus easing), z-index.
+Tokenise the values that recur, need theme support, or should change coherently. Common
+families include colour, spacing, typography, radius, elevation, motion and layering; a small
+product may need only a subset. Keep scales legible, but derive their size and values from the
+product rather than adopting a fixed count.
 
-Keep each scale small. Four to six durations is enough. A scale with 24 spacing steps is a
-scale nobody memorises.
+Example scales and token names are in `references/tokens.md`. Treat them as starting points,
+not requirements: choose values that fit the existing product, platform, typography and
+measured contrast. A token system should reduce meaningful drift, not force a prescribed look.
 
-- Colour: ramps with a constant OKLCH hue, finer steps at the light end, no two steps under
-  0.03 L apart, and a solid fill that sits on the 600 step (or Radix 9) so white text passes
-  contrast.
-- Spacing: `4 8 12 16 24 32 48 64 96 128`. One base of 8, with 4 for fine work.
-- Type: `12 14 16 18 20 24 30 36 48 60 72 96 128`, snapped down to the step with its own
-  line-height. Name text styles by role, not size.
-- Radius: `0 2 4 6 8 12 16 24 full`, two or three roles in use.
-- Motion: `instant 50`, `fast 125`, `normal 200`, `moderate 250`, `slow 400`,
-  `drawer 500`, `deliberate 600`, with easing values from the motion skill and the craft
-  floor. The durations are the craft floor's, so the system and the page cannot disagree.
-- Z-index: `0 10 20 30 40 50` for content, plus named layers `dropdown 1000`, `sticky 1100`,
-  `modal 1200`, `popover 1300`, `tooltip 1400`.
-
-Rules: components never hold raw values; a theme overrides only the semantic tier; dark mode
-swaps roles and re-measures every pair; export in DTCG format when the user asks for a
-portable file.
+Prefer semantic tokens for repeated or theme-sensitive values. A semantic tier is a common
+place for theme overrides, but implementation may warrant exceptions. For supported themes,
+check relevant contrast; export in DTCG format when a portable file is requested.
 
 Method and tables: `references/tokens.md`.
 
@@ -161,46 +130,41 @@ Method and tables: `references/tokens.md`.
 
 ## 5. Components
 
-Every component gets the same eight sections, in this order:
+Use a consistent spec structure when it helps implementation and review. The following eight
+sections are a useful full template; lightweight components can use a shorter spec:
 
 1. **Overview** — what it is for, and what it is not for.
 2. **Anatomy** — required and optional parts, named.
 3. **Variants** — size, emphasis, layout. Variants are not states.
 4. **Props API** — name, type, default, description, required.
-5. **States** — every state the code can reach, with the visual and behavioural change.
+5. **States** — relevant reachable states, with their visual and behavioral changes.
 6. **Behaviour** — interaction, animation, responsive rules, edge cases.
 7. **Accessibility** — role, keyboard, screen reader, focus management.
 8. **Usage** — do and don't, content rules, related components.
 
-State priority when two states overlap:
-`disabled > loading > active > focus > hover > default`.
+Do not invent states with no user or system trigger. If a relevant state is missing from the implementation, identify it as a gap. Resolve overlapping states according to the component's expected behavior and platform conventions; there is no universal priority order.
 
-A state the code cannot reach is not a state. List it as missing; do not design a branch
-that no data can produce.
-
-Spec format, the state matrix and the migration checklist: `references/components.md`.
+Spec examples and optional state matrix: `references/components.md`.
 
 ---
 
 ## 6. Icons
 
-One grid (24×24), one stroke logic, one library per surface, `currentColor` for every
-colour. Stroke tracks the adjacent text weight: 1.5px at 400, 2px at 500–600, 2.5px at 700.
-Outline is the default, fill marks the active state. Every icon has a label or
-`aria-hidden`, and critical actions pair icon with text. Mirror only reading-direction icons
-under RTL.
+Use a coherent icon family and sizing logic suited to the product; 24×24 and `currentColor`
+are common web defaults, not requirements. Provide an accessible name for meaningful actions,
+hide decorative icons from assistive technology, and test directionality for RTL locales.
 
-Rules, sizes, naming and the accessibility list: `references/icons.md`.
+Selection, rendering, semantics, and accessibility considerations: `references/icons.md`.
 
 ---
 
 ## 7. Localisation
 
-Plan for expansion before the copy exists: German +20–35%, French +15–25%, Finnish
-+30–40%. Never size a container to English text. Use logical properties, test the navigation
-at 130% length, and give Arabic and Hebrew at least 16px.
+Plan for text expansion and writing-direction changes early. Expansion varies by content and
+locale, so test with representative translated strings rather than relying on a universal
+percentage. Use logical properties where appropriate and verify RTL, font coverage, and legibility in the target locales.
 
-Rules, the RTL mirror list and the CJK notes: `references/localisation.md`.
+Directionality, script coverage, formatting, and localization checks: `references/localisation.md`.
 
 ---
 
@@ -208,7 +172,7 @@ Rules, the RTL mirror list and the CJK notes: `references/localisation.md`.
 
 Write down who owns the system, who may contribute, how a change is proposed, how it is
 versioned, what is deprecated and when. Publish which tokens are themeable and which are
-fixed. Test every component in every theme before merge.
+fixed. Test components in supported themes to a depth proportionate to the change and risk.
 
 Ownership models, the RFC path, the deprecation policy and the review gate:
 `references/governance.md`.
@@ -217,18 +181,16 @@ Ownership models, the RFC path, the deprecation policy and the review gate:
 
 ## 9. Workflow
 
-| Step | Do | Gate |
-|---|---|---|
-| 0 | Ask or inventory | Counted list or answers |
-| 1 | Role inventory and naming | No duplicate roles; one word per concept |
-| 2 | Tier the tokens and write the scales | Components contain no raw values |
-| 3 | Theme light and dark | Every pair measured, one switching mechanism |
-| 4 | Spec the primitives | Eight sections, state matrix filled |
-| 5 | Build or refactor, one component per change | Every state reachable and rendered |
-| 6 | Accessibility pass | Focus, keyboard, names, contrast |
-| 7 | Localisation pass | 130% expansion, RTL, logical properties |
-| 8 | Document and version | Changelog entry, deprecation named |
-| 9 | Report | What changed, what migrated, what was not verified |
+| Concern | Check |
+|---|---|
+| Existing system | Inventory the relevant surfaces and conventions; state consequential assumptions |
+| Structure | Choose names, token layers, scales, and component specs that fit the scope |
+| Themes | Check supported theme pairs and behavior when themes are in scope |
+| Implementation | Build or migrate in reviewable increments proportionate to risk |
+| Accessibility | Check relevant keyboard, naming, focus, target, and contrast requirements |
+| Localization | Test supported locales and directionality when in scope |
+| Maintenance | Document decisions and compatibility changes where the team needs them |
+| Report | State what changed, what was migrated, and what was not verified |
 
 ---
 
@@ -236,8 +198,8 @@ Ownership models, the RFC path, the deprecation policy and the review gate:
 
 | File | Use for |
 |---|---|
-| `references/tokens.md` | The tier model, naming, the Figma twin, every scale, DTCG export |
-| `references/components.md` | The eight-section spec, the state matrix, migration |
+| `references/tokens.md` | Token roles, layering options, theme mapping, and examples |
+| `references/components.md` | Proportional component specifications, state coverage, and evolution |
 | `references/icons.md` | Grid, stroke, sizes, naming, accessibility, RTL mirroring |
 | `references/localisation.md` | Expansion, logical properties, RTL, CJK, formatting |
 | `references/governance.md` | Ownership, RFC, versioning, deprecation, review |
@@ -262,4 +224,4 @@ Report:
 5. **What you could not verify.** Unrendered states, untested themes, untranslated locales,
    unmeasured pairs. Say "Not verified" — never convert a missing check into a pass.
 
-Do not open with "Done". Say what exists, then what changed.
+Lead with the useful result and evidence; avoid claiming checks that were not performed.

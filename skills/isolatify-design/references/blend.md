@@ -1,200 +1,49 @@
-# Blend the local skills
+# Use other design guidance well
 
-This file decides what you take from the other design skills installed on the machine. This
-skill is the spine; the others are ingredients. A page built from one skill looks like that
-skill. A page built from three, blended with judgement, looks like the brand.
+This pack is a set of complementary skills, not a mandatory preflight checklist. Bring in another skill when it adds relevant expertise to the task. Do not scan every machine folder or read many full skills just to satisfy a ritual.
 
-Blend before the brief, so the brief can name what you took.
+## 1. Discover only when needed
 
-## 1. Find them
+Use the skills available in the current agent environment, if provided. Search installed/local skill descriptions only when the task benefits from specialist guidance and the right capability is unclear. Read the description first, then the relevant skill's instructions. Follow the host's access boundaries; do not search arbitrary directories.
 
-Look in every folder the agent can read. Global first, then the project.
+Useful specialties include accessibility, typography, color, layout, copy, motion, 3D, design systems, brand, usability research, and visual critique. The main design skill does not replace these specialties.
 
-```
-~/.claude/skills/            ~/.agents/skills/
-~/.codex/skills/             ~/.cursor/skills/
-~/.copilot/skills/           ~/.gemini/skills/
-~/.gemini/config/skills/     ~/.config/opencode/skills/
-~/.config/devin/skills/      ~/.kiro/skills/
-~/.trae/skills/              ~/.qoder/skills/
-~/.vibe/skills/              ~/.pi/skills/
-~/.hermes/skills/            ~/.grok/skills/
-~/.dsh/skills/               ~/workspace/custom-skills/
+## 2. Select by task, not by quota
 
-.claude/skills/   .agents/skills/    .cursor/skills/
-.github/skills/   .gemini/skills/    .agent/skills/
-.opencode/skills/ .devin/skills/     .codex/skills/
-```
+- Use the smallest set that addresses the real problem; zero companion skills is fine.
+- Do not impose a maximum number if several independent specialties are genuinely needed.
+- Do not load overlapping skills that repeat the same rules without adding value.
+- Preserve the user's stated direction. A specialist can inform execution but cannot silently change the brief.
+- Treat examples as examples. Adapt transferable principles; do not copy distinctive outputs, brand assets, layouts, or voice.
 
-If the agent exposes a skill list or a `skill` tool, use it instead of guessing paths. Do not
-read outside these folders.
+## 3. Resolve conflicting guidance
 
-## 2. Scan cheaply
+Resolve conflicts in this order:
 
-1. List the folders. You need the names only.
-2. Read the `description` line in each `SKILL.md` frontmatter. Skip the body for now.
-3. Keep the ones that touch design: brand, identity, typography, colour, layout, motion, 3D,
-   imagery, critique, accessibility, copy, design systems.
-4. Read the full `SKILL.md` only for the two or three you will use.
+1. User's explicit request and supplied project/brand constraints.
+2. Applicable law, platform requirements, security, and accessibility criteria at the stated conformance level.
+3. Existing project conventions and working components.
+4. Evidence about the user, content, context, and actual behavior.
+5. Design heuristics and stylistic recommendations.
 
-Do not load ten skills. Context spent reading is context not spent designing. If a local
-skill contradicts the concept, drop the skill, not the concept.
+A checklist's word “must” does not make a heuristic an external requirement. Identify the source and scope of real standards. Where two project/brand constraints conflict, preserve the higher-priority invariant and explain the trade-off; ask only if the decision is consequential and cannot be resolved from context.
 
-## 3. Judge what is design-relevant
+Do not blend incompatible visual directions just to use all sources. Select a coherent direction and borrow only compatible methods. Do not force one pack's token names, component API, palette, typography, durations, or layout into an existing system.
 
-| Keep | Why | Drop |
-|---|---|---|
-| Brand, identity, brandkit | Logo lock, palette logic, approval gates | A skill that only renames colours "brand" |
-| Typography, type pairing | Scale, pairing logic, loading | A font list with no rules |
-| Motion, animation, interaction | Easing, choreography, reduced motion | Effect catalogues with no purpose test |
-| 3D, WebGL, imagery | Material, light, camera, fallback | Demo scenes with no fallback |
-| Critique, review, taste | Craft floor, ladder, findings format | Opinion pieces with no numbers |
-| Accessibility | Contrast, focus, semantics, motion safety | — |
-| Copy, voice, UX writing | Tone rules, headline formulas, error phrasing | Sample copy with no rules |
-| Design systems, tokens | Token tiers, elevation, state layers, adaptive layout | Component galleries with no rules |
-| Research, strategy | Question scripts, jobs to be done | Personas with no evidence |
+## 4. Use corrections as local evidence
 
-A skill earns a place only if it changes a decision you are about to make.
+A user's correction is authoritative for the current task. Generalize it to reusable project guidance only if it likely applies to future work; keep it at the narrowest level (component, surface, product). Do not write persistent design rules or modify a project `DESIGN.md` unless that file exists, the task calls for it, or the user requests it.
 
-## 4. What to take from each
+When a rule can become a reliable automated check, suggest or implement it only if proportionate and in scope. A lint rule must test an actual product constraint, not enforce taste by default.
 
-Take **one to three principles**. If you cannot name what you took in one line, you took
-nothing.
+## 5. External tools and services
 
-| Skill type | Take | Leave |
-|---|---|---|
-| Brand / identity | Palette logic, logo rules, brand lock | Its visual style |
-| Typography | Pairing logic, scale, loading rules | Its specific fonts |
-| Motion | Easing, choreography, reduced-motion rules | Its signature animation |
-| 3D / imagery | Material recipes, lighting, camera, fallback | Its scene |
-| Critique | Craft floor, taste ladder, findings format | Its verdicts |
-| Accessibility | Contrast, focus, semantics, motion safety | — |
-| Copy | Tone rules, headline formulas, error phrasing | Its sample copy |
-| Design system | Tokens, elevation, state layers, adaptive layout | Its default components |
-
-## 5. How to blend
-
-- **The spine stays.** Isolatify decides the concept, the direction and the device. The other
-  skills refine the execution.
-- **Rules, not styles.** Take the rule that produced the look, never the look.
-- **Three skills maximum.** More is noise.
-- **Never copy output.** A skill's example is evidence of its rules, not a layout to reproduce.
-- **Never blend two contradictory directions.** Pick one and say why.
-- **Say what you blended,** in the brief card and in the final message.
-
-## 6. When a local skill disagrees with this pack
-
-Decide by kind, and write the decision down.
-
-| Conflict | Who wins | Why |
-|---|---|---|
-| Accessibility, contrast, reduced motion, touch target | **This pack** | These are laws. See `references/craft-floor.md`. |
-| Motion values, durations, easing | **This pack** | One motion language per page. |
-| House conventions: token names, component API, file layout, framework idiom | **The local skill** | It is the project's own system. Follow it. |
-| Aesthetic direction, palette, type choice | **The brief** | The brief beats every generic warning. |
-| A ban in `references/anti-slop.md` | **This pack** | A ban is not earnable back by a brief. |
-| A pattern the local skill calls required for its platform | **The local skill** | Convention on that platform is craft. |
-
-Use the local skill's syntax (class names, props, tokens) with this pack's numbers. A fix
-written in the project's own system is worth two fixes written in yours.
-
-## 7. Ask before you spend
-
-If a skill needs a paid service, an API key, a CLI you must install, an upload or a network
-call, ask first. Use its rules without its service when the rules are enough. Never paste a
-key into a file, a commit or the chat.
-
-## 8. Learn the user's taste
-
-A correction is a design decision the user has already made. Pay for it once.
-
-1. **Collect the signal.** An explicit correction, a silent edit, the same nudge twice, a
-   revert, or a non-obvious choice they confirmed.
-2. **Filter it.** Would a fresh agent building a different component repeat this mistake? If
-   not, it is a one-off, not a rule.
-3. **Generalise to the narrowest level that prevents it.** Instance, then class, then
-   universal. "This headline is too big" is an instance. "Display type never exceeds 6rem"
-   is a class rule.
-4. **Record the why,** in the user's words, marked *inferred* if you are guessing.
-5. **Propose, then write.** Do not rewrite the project's conventions unasked.
-
-### Write it to DESIGN.md
-
-Create `DESIGN.md` at the project root when the first correction arrives. Seven sections,
-one line per rule, each with the reason.
-
-```markdown
-# DESIGN.md
-
-Read this before building or changing UI.
-
-## Surfaces
-- Page ground is `--paper` (oklch 0.97 0.01 90), never pure white. Cards sit one step up.
-
-## Colour
-- One accent: `--ember` (oklch 0.62 0.19 40). Maximum 5% of a screen.
-- Red is reserved for destructive actions, never for emphasis.
-
-## Typography
-- Display: Söhne Breit, 600. Text: Söhne, 400. No third family. Measure capped at 66ch.
-
-## Spacing
-- Scale: 4 8 12 16 24 32 48 64 96. No off-scale values, including inside components.
-
-## Motion
-- One authored moment per page. UI transitions ≤ 240ms, ease-out.
-
-## Interaction
-- Every row is a link; no "view" button beside a clickable row.
-
-## Copy
-- Sentence case everywhere. The product is "the jar", never "the item".
-- Never "seamless", "unlock", "elevate". Use the fact.
-```
-
-### Where a rule can become a check, make it a check
-
-A sentence in a long file gets skipped when context is full. A check survives.
-
-| Rule | Stronger form |
-|---|---|
-| "Use tokens, never raw hex" | A lint rule or a stylelint config that fails a literal |
-| "One accent" | A palette file with one accent export, and no other hex allowed |
-| "No off-scale spacing" | A Tailwind or token config with only the scale values |
-| "Display never exceeds 6rem" | A CSS custom property clamp, or a component max size |
-| "Copy has no banned words" | A grep or lint list in CI |
-| "Every control has a focus ring" | One shared focus token, applied at the base layer |
-
-Propose the check. It beats a paragraph.
-
-## 9. Record the blend
-
-One line per skill, in the brief card and the final report:
-
-```
-BLENDED  <skill-name> — <the one to three things you took>
-```
-
-Example:
-
-```
-BLENDED  brandkit     — brand lock and a material-derived palette
-BLENDED  material-3   — elevation ramp and state layers
-BLENDED  tastemaker   — craft floor and the anti-slop tells
-```
-
-If you found no other design skills, write `BLENDED none — used Isolatify only`. Do not
-invent skills.
+Before selecting, recommending, installing, or integrating a third-party service or tool, use the host's required service-recommendation workflow. Keep credentials private and do not upload user/project material without authorization. A skill's suggested vendor, paid plan, CLI, or API is not user consent to use it.
 
 ## Check
 
-1. Did you look in the agent's own skill folders, and use its skill list if it has one?
-2. Did you read descriptions before bodies, and full bodies for three skills at most?
-3. Can you state what you took from each skill in one line?
-4. Did you take rules rather than styles?
-5. Did you resolve every conflict, and write which kind won?
-6. Did you ask before any paid service, key or install?
-7. Are your numbers this pack's, and your syntax the project's?
-8. Did you add the BLENDED lines to the brief card?
-9. Did a correction become a rule in DESIGN.md with a reason?
-10. Did you make a check where a check was possible?
+1. Did the selected skill materially help this task?
+2. Did I respect user, project, platform, and accessibility constraints in order?
+3. Did I distinguish requirements from heuristics?
+4. Did I avoid copying a reference's distinctive output or forcing its style?
+5. Did I follow the host workflow before choosing an external service/tool?

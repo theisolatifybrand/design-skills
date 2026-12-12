@@ -1,10 +1,10 @@
 ---
 name: isolatify-3d-stage
-description: "Stage a real product as a 3D object in the browser: a pinned hero object, metal, glass, liquid, wood, paper or cloth materials, a scroll-driven camera, a real environment and a still fallback. Use when the user asks for Three.js, React Three Fiber or WebGL, a product stage, a bottle or device that turns as you scroll, real refraction through glass, a shader or material that looks real, a scroll-driven 3D scene, or says 'the object looks fake', 'it looks like plastic', 'make the 3D read as a photograph'. Gives the exact build order, material recipes, lens maths, performance budget and the fallback contract. Not for abstract hero shapes with no product meaning."
+description: "Stage a real product as a 3D object in the browser: a pinned hero object, metal, glass, liquid, wood, paper or cloth materials, a scroll-driven camera, a real environment and a still fallback. Use when the user asks for Three.js, React Three Fiber or WebGL, a product stage, a bottle or device that turns as you scroll, real refraction through glass, a shader or material that looks real, a scroll-driven 3D scene, or says 'the object looks fake', 'it looks like plastic', 'make the 3D read as a photograph'. Provides implementation recipes, camera guidance, performance considerations, and fallback patterns that should be adapted and tested for the project. Not for abstract hero shapes with no product meaning."
 license: MIT
 compatibility: "Any agent that reads SKILL.md. Works with three.js, R3F, Babylon, WebGPU or a custom renderer; no runtime dependency."
 metadata:
-  version: "2.0.1"
+  version: "3.0.0"
   author: "Isolatify"
   homepage: "https://github.com/theisolatifybrand/design-skills"
 ---
@@ -14,79 +14,65 @@ metadata:
 A 3D object earns its place when it *is* the argument. A bottle proves the product is the
 hero. A device proves the engineering. A floating torus proves nothing.
 
-A model that reads as real is not a model with more polygons. It is a model with one
-physical cause behind its colour, roughness, relief and light — and a camera, an environment
-and a tone map that agree with that cause.
+A model that reads as real is not necessarily a model with more polygons. Coherent physical cues, camera, environment, and tone mapping often matter more; the best treatment depends on the product and target experience.
 
-## 0. Ask first (hard gate)
+## 0. Establish the asset and constraints
 
-**Your first message is the questions.** Do not open an editor before you know what the
-object is for.
+Inspect supplied models, photographs, product documentation, and existing project rendering code first. Ask only for high-impact missing facts (dimensions, material, target devices, or whether a depicted object is representative). Consider whether a photograph or illustration serves the user better than 3D. If the user delegates, state consequential assumptions and proceed with a fallback suitable to the project. Clearly label representative/generated product imagery; never present it as an official product asset.
 
-1. **What is the object, and do you have a model, a spec, or only photographs?** A real
-   model, a dimensioned spec, or good photos decide the whole approach.
-2. **What must it prove?** That the product is physical, that the material is real, that the
-   mechanism works. If it proves nothing, say so.
-3. **Would a photograph do this better?** Often yes. A great photo beats a mediocre model.
-4. **What is the fallback?** Which still image, at which crop, at which time?
-5. **What device will the user open this on?** A mid-range phone decides the budget, not the
-   laptop you are building on.
+## 1. Decide whether 3D earns the cost
 
-Defaults when the user has no answers: one object, real proportions, a designed still, a
-mid-range phone as the target. If the object stands in for something the user does not own,
-label it. Never present a generated object as the real product.
+3D is useful when it helps people understand a product's shape, material, movement, or spatial
+relationship better than a photograph or illustration. Evaluate the trade-offs rather than
+applying a binary gate:
 
-## 1. Decide first
+- Does interaction or view control reveal something a still image cannot?
+- Is the product or object important enough to justify implementation and first-paint cost?
+- Can the scene load and perform within the target experience?
+- Is there a good still fallback for unsupported devices or reduced capability?
 
-Use 3D only when all four are true.
+A photograph, illustration, or simple graphic may be stronger for a static or abstract concept.
+Ambient 3D can still fit when it supports a real purpose; avoid adding objects or motion only
+for novelty.
 
-1. The product is physical and visual.
-2. The page has one product, not a catalogue.
-3. The object can carry the concept: its material, shape or label does the arguing.
-4. You can afford the first-paint cost, and the still fallback is good enough to ship alone.
+## 2. Keep material cues coherent
 
-Otherwise use a photograph, and make the photograph the event.
-
-Never use 3D for a hero gradient with a shape in it, a background loop with no product, five
-floating objects, or a scene that could be a PNG.
-
-## 2. One physical cause
-
-This is the rule the whole skill rests on.
-
-| Material | The single cause |
-|---|---|
-| Metal | A dark room with a few very bright, hard-edged cards, bent by roughness that varies across the surface |
-| Wood | One periodic noise field read at several stretches: rings, pores, fibres, rays and tool marks all come from the same grain |
-| Paper | Transmission driven by the same formation and fibre fields as the albedo |
-| Cloth | One grid, one crease field, one weave that survives mipmapping |
-
-Never add a second, unrelated texture to fake what the first one should already carry. If the
-metal looks wrong, fix the environment, not the bump map.
+A convincing material usually comes from mutually consistent cues: shape, surface response,
+lighting, environment, and detail. Correlated procedural fields can help keep grain, wear, and
+relief aligned; independent texture layers can also be valid when they represent distinct
+physical causes. Avoid using arbitrary detail to hide a basic mismatch. If a material reads
+wrong, inspect lighting, environment, geometry, shader, and texture together rather than
+assuming one is always the cause.
 
 ## 3. Build order
 
-1. **Geometry first, bevelled.** Real proportions, pivot at the base, chamfer every arris:
-   1–3mm at object scale, 3–5 segments. A sharp 90° edge catches no highlight, and past
-   ~6–19% of the smallest side the chamfer reads as soap.
-2. **Base colour is the material's F0, in linear.** `metalness: 1` and
-   `color.setRGB(r, g, b, LinearSRGBColorSpace)`, never a bright base colour. A bright base
-   colour is white paint; `metalness < 1` is a plastic leak.
-3. **Environment is a scene, not a sky.** A `Scene` of `MeshBasicMaterial` planes with
-   `toneMapped: false`, radiance above 1, near-black background, captured with
-   `PMREMGenerator.fromScene`. A uniform sky can never make a window brighter than white;
-   `envMapIntensity` only lifts the mean.
-4. **Aim one card at the object.** Turn the hero plate to the bisector of eye and window
-   (yaw −0.38, pitch −0.36 rad). Facing a dark region, polished steel renders black.
-5. **Vary roughness, do not set it.** Smears, two angles of micro-scratch, fine grain, each
-   faded by its pixel footprint `fw = max(length(dFdx(p)), length(dFdy(p)))`. Uniform
-   roughness reads as "rendered".
-6. **Ground it in darkness.** Contact-shadow blobs under the object plus one shadow-casting
-   key, on a dark surface. Metal on a bright floor reflects the floor and loses contrast.
-7. **Tone-map last.** Render into a HalfFloat target, add bloom, then apply ACES and sRGB by
-   hand with `renderer.toneMapping = NoToneMapping` while rendering into the target.
+The sequence and sample dimensions below are a practical starting point for a polished product stage; adapt them to the asset's scale, material, renderer, and reference images, then judge the result in the target lighting.
 
-Full recipes, exact values and the finish table: `references/materials.md`.
+1. **Geometry first.** Establish real proportions and a useful pivot. Bevel visible edges when
+   the object, manufacturing process, and shot justify them. Millimetre-scale widths or a few
+   segments can be starting points for small products; measure against the asset and inspect
+   silhouette and highlights. A mathematically sharp edge is uncommon in manufactured objects,
+   but excessive bevels can distort the form.
+2. **For a pure metallic surface, base colour approximates the conductor's F0 in linear space.**
+   `metalness: 1` and `color.setRGB(r, g, b, LinearSRGBColorSpace)` are useful starting
+   points for many solid metals; tune for the actual alloy, coating, and renderer. Mixed or
+   layered surfaces may need different metalness treatment.
+3. **Environment and reflected structure.** Give reflective objects something appropriate to
+   reflect. An environment map, a set of light cards, or the live scene may fit; Three.js
+   PMREM-based workflows are one option. Control exposure and tone mapping in the actual
+   renderer rather than assuming one environment recipe fits every pipeline.
+4. **Place highlights for the material and shot.** A light card can add a legible reflection
+   to polished metal. Its direction and shape depend on camera, object, and intended lighting.
+5. **Use surface variation deliberately.** Roughness, scratches, grain, and wear should match
+   the material and scale; procedural detail should not swamp the product's shape.
+6. **Ground the object when the scene calls for it.** Contact shadows, a floor, or other
+   occlusion cues may help it sit in space; lighting and background can also intentionally
+   remain graphic or studio-like.
+7. **Keep the color pipeline coherent.** Tone mapping, output color space, post-processing,
+   and bloom must agree with the renderer and assets. A half-float render target is one
+   possible pipeline, not a universal requirement.
+
+Material recipes and example values: `references/materials.md`. Verify them against the actual object, rendering pipeline, and intended appearance.
 
 ## 4. The staging contract
 
@@ -104,22 +90,22 @@ FALLBACK   <still image, same crop, same time, same pose>
 BUDGET     <target device, dpr cap, frame time, texture memory>
 ```
 
-If a line is blank, you are not ready to build.
+Use this contract for substantial stages; for a small material or lighting fix, document only the decisions needed to implement and test it. Treat the sample fields and values as project-specific, not as a mandatory checklist.
 
 ## 5. Camera and lens
 
 Keep pose, focal length, focus distance and aperture as four separate controls, even when the
 UI exposes one.
 
-- **fov comes from the sensor gate**, not from taste:
+- If matching a photographic lens, derive fov from the sensor gate:
   `fov = 2 * atan(sensorHeight / (2 * focalLength))`, in degrees. A 36mm wide 16:9 gate is
   20.25mm high.
-- **A narrow fov at a long distance looks photographed.** A wide fov close up looks modelled,
-  and makes any object resemble a toy.
-- **Dolly, not zoom.** Dolly changes relative size between foreground and background; zooming
-  at a fixed position only crops the same perspective.
-- **Scroll is a tour of authored keyframes**, 5–7 of them, each holding `pos`, `target`,
-  `fov`, `aperture` and `focusOffset`. Never a continuous maths function.
+- Focal length and camera distance change perspective and framing. Choose them to suit the
+  object and intended image rather than treating one focal length as inherently realistic.
+- Dolly changes relative size between foreground and background; zooming at a fixed position
+  changes framing without changing perspective.
+- For scroll-driven scenes, authored camera poses can make transitions legible and reversible.
+  Interpolate or use another mapping that fits the experience; there is no required keyframe count.
 
 Formulas, the Catmull-Rom tour, the damping constant and the orbit interaction numbers:
 `references/camera.md`.
@@ -136,20 +122,24 @@ Formulas, the Catmull-Rom tour, the damping constant and the orbit interaction n
 | Paper | Four-field bake, four independent tear lines, transmission as thickness | One sine-wave edge, which reads as a CSS wave |
 | Cloth | Real grid, UV as rest metres, creases under 17 cycles/m | Rebuilt UVs, so the weave crawls |
 
-One transmission material per scene. Two will cost the frame. Exact numbers:
-`references/materials.md`.
+Transmission can be GPU-expensive, especially with overlapping refractive surfaces. Measure
+its cost in the target scene and choose the number of transmission materials accordingly.
+Example values: `references/materials.md`.
 
 ## 7. Pose and interaction
 
-- **Scroll-driven pose is a pure function of scroll position.** It reverses exactly and never
-  fights the user's input.
-- **Under 1.5 revolutions across the whole page.** More is a turntable, not a hero.
-- **One object turns at a time.** If two objects move, neither is the hero.
-- **Direct manipulation beats an idle loop.** If a user would grab it, let them: 1:1 track
-  while the pointer is down, physics on release, rubber band at the ends.
-- **Render nothing when nothing moves.** An idle scene at rest renders zero frames.
-- **Reduced motion does not remove the object.** It removes the lean, the idle spin and the
-  lift animation; direct manipulation still works, and the still is the shipped path.
+- For scroll-driven poses, a deterministic mapping from scroll position makes reversal
+  predictable and helps avoid fighting user input.
+- Keep rotation proportionate to the story; repeated full turns can feel like a turntable
+  unless that is the intent.
+- Establish a clear focal object. Secondary movement can work when it supports, rather than
+  competes with, that hierarchy.
+- If turning or moving the object is useful, direct manipulation can offer more control than
+  an idle loop. Keep tracking, release, boundaries, and non-gesture alternatives appropriate
+  to the input method and interaction.
+- Pause or reduce rendering when the scene is idle or offscreen where the rendering setup allows.
+- Preserve the object's essential information when motion is reduced. Remove or simplify
+  nonessential movement while keeping necessary controls and content available.
 
 Numbers for the orbit and inspect gesture: `references/camera.md`.
 
@@ -157,24 +147,27 @@ Numbers for the orbit and inspect gesture: `references/camera.md`.
 
 The fallback is not an apology. It is a shipped state, and it gets designed.
 
-| Condition | What ships |
+| Condition | Fallback to consider |
 |---|---|
-| No WebGL, or context lost | The still image, same crop, same position, same colour grade |
-| `prefers-reduced-motion: reduce` | One designed still at a stated time, controls live, re-render on change |
-| Slow network or weak GPU | Poster first, upgrade to 3D when ready; never a blank canvas |
-| Tab hidden | Loop paused, time base reset on resume |
-| Resize | Size from a `ResizeObserver`, never a one-off window read |
+| No WebGL or a lost context | A still image or other representation that preserves the subject and purpose |
+| Reduced-motion preference | A stable state or calmer movement; keep necessary controls and information available |
+| Slow network or constrained device | Show useful content before or instead of the 3D asset where appropriate |
+| Hidden tab | Pause or reduce nonessential rendering when appropriate; handle time on resume |
+| Resize | Respond to the actual container or viewport with the mechanism used by the project |
 
-The page must make sense with the 3D removed. Toggle the DOM copy off: if the frame becomes
-meaningless, the 3D is not carrying the story. Label the still with the same alt purpose as
-the canvas.
+Preserve essential product information and controls if the 3D asset cannot load; the still
+fallback should communicate the same subject and purpose. If the object is the story, its
+static representation still needs to make sense. Give the fallback suitable alternative text
+for its role.
 
 ## 9. Performance
 
-- **Target the mid-range phone.** 8ms per frame at 120Hz, 16.7ms at 60Hz. dpr capped at 2,
-  stepped down by 0.25 when a 60-frame average exceeds 26ms.
-- **Textures are the hidden cost.** A 4096² RGBA8 texture with full mips is about 85.3MiB of
-  GPU memory. A small download can still be a large allocation.
+- Choose a representative target device and frame-time budget from the product's requirements.
+  At 60Hz, a frame is about 16.7ms; 120Hz gives about 8.3ms for the entire frame, not just this
+  stage. Tune pixel ratio and quality using measured performance rather than a universal cap.
+- Textures can consume substantial GPU memory. A 4096² RGBA8 texture with full mip levels is
+  roughly 85 MiB before implementation-specific overhead; a small download can still allocate
+  much more in memory.
 - **Record what you measure:** draw calls, triangles, textures, programs, median and p95
   frame time, GPU texture estimate. There is no universal triangle budget.
 
@@ -183,74 +176,64 @@ The double-sizing trap, the profile lever order, the startup order and the sympt
 
 ## 10. Integration with the page
 
-- **One fixed canvas**, `position: fixed; inset: 0`, behind a DOM layer. Anything clickable
-  lives in the DOM, above the canvas.
+- Choose a canvas placement and DOM layering that fit the layout. Keep essential content and
+  controls accessible; place interactive controls in the DOM where that best serves semantics,
+  focus, and input.
 - **Pick one z-order story and keep it.** Either the object sits in front of all content, or
   content passes in front of it at named moments. Never both by accident. Front layer:
   headlines, buttons, nav. Back layer: outline type, body copy, photographs.
 - **The object's shadow belongs to the object**, as a soft ellipse under it, not a drop
   shadow on the page.
-- **Pointer events:** `none` on wrappers, `auto` only on interactive cards.
-- **Mobile** is a re-composition: a shorter tour, fewer keyframes, a cheaper material, or the
-  still. Say which one you chose.
+- **Pointer events:** assign hit testing to the canvas or DOM controls according to the interaction; do not let an inert layer block page controls.
+- **Responsive behavior:** recompose or reduce quality only where the viewport, input, or device constraints require it. State what changes across breakpoints when relevant.
 
 ## 11. Workflow
 
-| Step | Do | Gate |
-|---|---|---|
-| 0 | Ask: object, proof, photo alternative, fallback, device | Answers or declared defaults |
-| 1 | Decide that 3D is warranted | The four conditions hold |
-| 2 | Write the staging contract | No blank line |
-| 3 | Geometry and bevels | Silhouette matches the real product |
-| 4 | Environment cards and PMREM | Metal reads as metal, not plastic |
-| 5 | Material and finish | One cause per material |
-| 6 | Camera and keyframes | fov from the sensor gate, 5–7 keyframes |
-| 7 | Pose, interaction, reduced-motion path | Scroll reverses exactly |
-| 8 | Budget: dpr, textures, frame time | Measured on a mid-range profile |
-| 9 | Still fallback and labels | Same crop, same grade, same alt purpose |
-| 10 | QA with the evidence matrix | Every chapter, every viewport, recorded |
+Use the steps that fit the requested work; a material tweak does not need a full stage review.
 
-**QA evidence:** one row per chapter × viewport (1440×900, 768×1024, 390×844), with a
-screenshot, a reverse-seam pass or fail, an interaction pass or fail, a fallback pass or
-fail, and the frame time and draw calls. Exercise slow forward, slow reverse, a fast flick
-across two chapters, a scrollbar drag to a non-adjacent chapter, every anchor both ways, a
-reload mid-segment, a resize between endpoints, and a hidden tab for 10s. Do not convert
-missing evidence into a pass.
+| Concern | Consider |
+|---|---|
+| Purpose | Does 3D help communicate the product or idea better than a simpler medium? |
+| Asset and assumptions | Are proportions, source, and representativeness understood or clearly labeled? |
+| Material and lighting | Do visible cues fit the object and intended appearance? |
+| Camera and motion | Does framing serve the subject, and is movement predictable when present? |
+| Integration and fallback | Does the page retain useful content and controls if the scene is unavailable? |
+| Performance | Were relevant costs measured on target devices when possible? |
+| QA | Were representative states and viewports checked, with limitations reported? |
+
+**QA evidence:** choose representative viewports, states, and interaction paths for the stage.
+When scroll-driven, check reversal and interrupted movement. Where relevant, check loading,
+resize, fallback, visibility, and performance. Record the methods and limitations; do not
+convert missing evidence into a pass.
 
 ## 12. Reference files
 
 | File | Use for |
 |---|---|
-| `references/materials.md` | Metal, wood, paper and cloth recipes with exact values; the finish table; the reduced-motion lifecycle rule |
-| `references/camera.md` | Sensor-gate fov, focus plane, depth of field, dolly vs zoom, the scroll tour, the orbit interaction numbers |
-| `references/performance.md` | dpr and composer sizing, texture memory, the profile lever order, startup, the symptom-to-cause table |
+| `references/materials.md` | Example procedural approaches and material values for metal, wood, paper, and cloth |
+| `references/camera.md` | Camera and lens concepts, plus example scroll-tour and inspect-interaction implementations |
+| `references/performance.md` | Performance measurement, resolution and texture costs, and Three.js troubleshooting hypotheses |
 
 Companion skills: `isolatify-design` for the page around the stage, `isolatify-motion` for
 the interaction around the object, `isolatify-critique` for the review pass.
 
-## 13. Failures
+## 13. Risks to review
 
-- A spinning primitive with no product meaning.
-- Glass with no liquid, so nothing refracts.
-- A camera so wide the object looks like a toy.
-- A bright base colour on metal, so it reads as painted plastic.
-- Uniform roughness, so the surface reads as "rendered".
-- The object clipping into the page when it turns, or five objects floating with no
-  composition.
-- 3D that blocks first paint for three seconds.
-- A model that does not match the real product's proportions.
-- A fallback that is a different crop, a different colour grade, or a blank canvas.
-- An idle scene that renders 60 frames a second forever, or a generated object presented as
-  the client's real product.
+- A 3D object may add cost without helping the product or story.
+- A transparent surface may read poorly when it has no meaningful environment to reflect or refract; liquid is not required for every glass object.
+- Perspective, base color, roughness, or other cues may mismatch the intended product; diagnose in the target lighting rather than relying on a universal appearance rule.
+- The object may clip, float, or compete with content if composition and depth are not checked.
+- Loading may delay useful content; measure the relevant startup path and provide a suitable fallback where needed.
+- A model may not match the product's actual proportions or finish; label representative imagery honestly.
+- A fallback can lose important information or change the intended crop; check it when a fallback is part of the experience.
+- An always-running idle scene can waste resources; measure or pause it when appropriate.
 
 ## 14. Output contract
 
 Report:
 
-1. What the object is, and what it proves.
-2. The one physical cause, and the material values that carry it.
-3. The camera: sensor, focal length, fov, distance, keyframes.
-4. The fallback: which still, which crop, which state.
-5. What you measured, and what you could not measure. Name the device you did not test on.
+For substantial work, report what the stage communicates, the key material/camera decisions,
+its fallback and interaction, and what was measured or not verified. Keep details proportional
+to the change and name any target environment not tested.
 
-Do not open with "Done" or "It renders". Say what you built, then what you verified.
+Summarize what was built, the key decisions, and what was actually verified.

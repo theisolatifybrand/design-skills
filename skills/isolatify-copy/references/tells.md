@@ -1,22 +1,24 @@
 # Tells
 
-This file decides what makes copy read as generated, and what to do about each instance. Use
-it as a lint list on the rendered page, not on the draft.
+This file is a set of common generated-copy patterns to inspect in the rendered result, not
+a universal banned-word list. Use judgment: a phrase is a finding only when it weakens
+specificity, clarity, truth, or fit with the established voice.
 
 Severity, in three levels:
 
 | Level | Meaning | Action |
 |---|---|---|
-| **ban** | One instance is a tell. Not defensible as a choice. | Must go |
-| **cap** | Once is fine. Three is the voice. | Count, then cut to one |
-| **context** | Right in some voices, wrong in others. | Name the context, then decide |
+| **ban** | Often generic, misleading, or residue-like | Strong signal to inspect; not automatically a defect |
+| **cap** | Repetition can make the page feel templated | Consider frequency and intent; revise only when it harms the result |
+| **context** | Right in some voices, wrong in others | Name the context, then decide |
 
 Never give a page a numeric slop score. Never guess who wrote it. Cite the string, say what it
 costs the reader, give the replacement.
 
-## 1. Ban words
+## 1. Words to inspect
 
-Each one stands in for a fact. Replace it with the fact.
+These words often stand in for a useful fact, but can be appropriate when literal, evidenced,
+or part of the intended voice. Ask what the word means in this specific copy.
 
 delve · tapestry · testament to · realm · embark · beacon · multifaceted · paradigm · myriad ·
 plethora · meticulous · intricate · interplay · garner · boasts · elevate · unlock · unleash ·
@@ -25,15 +27,15 @@ transformative · holistic · next-level · world-class · best-in-class · game
 state-of-the-art · bespoke · synergy · leverage · reimagine · powerful · robust · nestled ·
 unparalleled
 
-Also banned: revolutionize, cutting edge (unhyphenated), transform your workflow, take it to
-the next level, harness the power, world class (unhyphenated).
+Also inspect variants such as revolutionize, cutting edge, transform your workflow, take it to
+the next level, harness the power, and world class.
 
 Test for each: what would a person have written instead? "Seamless" hides the setup steps.
 "Robust" hides the failure case. "Powerful" hides the figure. Write the hidden thing.
 
 ## 2. Stock lines
 
-One instance is a ban, because the line exists to fill space.
+These lines often add little beyond a generic promise. Check whether the phrase is specific and useful here.
 
 - In today's fast-paced world
 - Unlock the power of
@@ -53,7 +55,7 @@ One instance is a ban, because the line exists to fill space.
 
 ## 3. Residue
 
-Residue is the strongest single tell, because it is not a style: it is a leftover.
+Unintended residue is a release defect, not a style preference: it is leftover content.
 
 | Residue | Where it hides |
 |---|---|
@@ -91,10 +93,11 @@ Y" · "in the heart of" · "the future of work"
 They promise a picture and deliver a category. Replace with the physical thing the product
 actually is: a room, a bench, a field, a shelf, a jar.
 
-## 6. Second-generation tells
+## 6. Second-generation patterns
 
-These survive a spellcheck, a style review and a reading by a human. They are the reason a page
-still reads as generated when the grammar is perfect.
+These patterns can make copy feel generated even when grammar is correct. The severity label
+is a prioritization hint, not an automatic verdict: stylistic items need context, while factual
+integrity and unintended residue remain hard checks.
 
 | Tell | Example | Severity | Fix |
 |---|---|---|---|
@@ -154,26 +157,25 @@ Do not flag these. Flagging them is how a review loses the client's trust.
 - A list of three, when there are three things.
 - The client's own words, even when you would have written them differently.
 
-## 9. Lint procedure
+## 9. Review procedure
 
-1. Read the rendered page, not the draft.
-2. Search for residue first: tokens, markers, Markdown, filenames, lorem ipsum.
-3. List every ban word and stock line with its location.
-4. Count the cap-level tells per page. Report the count, then cut to one.
-5. Read the page aloud. Mark every sentence that embarrasses you to say to the client's face.
-6. Run the deletion test on each sentence.
-7. Report findings in one table: severity, location, current string, replacement, why.
-8. Re-run the lint after the fixes. Fixes breed new tells.
+1. Read the rendered page when available; otherwise state that review is draft-only.
+2. Check for residue first: tokens, markers, Markdown, filenames, or unintended placeholders.
+3. Select patterns from this list that are relevant, then cite their location and effect.
+4. Read aloud or use the deletion test where it helps reveal awkward or empty phrasing.
+5. Separate factual risks from craft preferences; offer a replacement only when it improves the copy.
+6. Report concise findings with severity, location, current string, rationale, and a useful revision.
+7. Re-check affected copy after edits; do not mechanically remove every listed pattern.
 
 ## Check
 
-1. Is any ban word or stock line still on the page?
-2. Is there residue anywhere, including alt text and metadata?
-3. Did you count the cap-level tells rather than eyeballing them?
+1. Do any listed words, stock lines, or structural patterns weaken this page's specificity, clarity, or voice?
+2. Is there unintended residue anywhere, including alt text and metadata?
+3. Are repeated patterns helping the voice, or making the page feel templated?
 4. Is the voice the trade's, not the model's house voice?
 5. Is every specific number traceable to the brief?
 6. Are there invented testimonials, names, awards or activity?
 7. Did you check the section template for shape tells?
 8. Did you apply the over-correction table to your own fixes?
 9. Did you avoid flagging anything on the not-tells list?
-10. Does every finding have a severity, a location and a replacement?
+10. Does each finding have a location and evidence, with a replacement only when one would help?

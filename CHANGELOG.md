@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.0.0 — 2026-12-13
+
+A context-led redesign informed by research across twelve design-skill repositories.
+
+- Rewrote `isolatify-design` around the request, codebase, assets, product context, and proportionate verification; removed mandatory interviews, fixed design dials, and universal art-direction prescriptions.
+- Reframed the craft floor to distinguish cited WCAG criteria, project constraints, and flexible visual heuristics. Corrected overbroad claims about target sizes, non-text contrast, reduced motion, color, and physical lighting.
+- Rewrote `isolatify-critique` to scope reviews to available evidence and distinguish requirement failures, project inconsistencies, usability issues, recommendations, and unverified claims.
+- Updated discovery and skill-blending guidance to avoid redundant questioning, forced skill quotas, copied reference layouts, and unauthorized third-party tools.
+- Updated the motion, 3D-stage, copy, and design-system entry workflows to inspect context first and clarify only consequential unknowns.
+- Updated README and plugin/package metadata to match the new behavior; kept the installer and six-skill distribution intact.
+- Verification: `npm test` (see release result after edits).
+
 ## 2.0.1 — 2026-12-12
 
 Consistency fixes. No skill changed its method.
