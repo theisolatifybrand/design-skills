@@ -45,8 +45,8 @@ blend.
     <td width="50%" align="center"><b>After</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src="assets/before.webp" alt="Before: dark page, a photo of one jar, a huge serif headline" /></td>
-    <td width="50%"><img src="assets/after.webp" alt="After: warm page, a photo of three jars, a full page with sections" /></td>
+    <td width="50%"><img src="assets/before.webp" alt="Before: warm page, three jars, a full page of sections" /></td>
+    <td width="50%"><img src="assets/after.webp" alt="After: dark page, one jar lit from the side, a huge serif headline" /></td>
   </tr>
 </table>
 
