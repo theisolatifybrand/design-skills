@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://skills.sh/theisolatifybrand/design-skills"><img src="https://skills.sh/b/theisolatifybrand/design-skills" alt="total installs on skills.sh" /></a>
-  <a href="https://github.com/theisolatifybrand"><img src="https://img.shields.io/badge/website-theisolatifybrand-111111?style=flat" alt="website" /></a>
+  <a href="https://isolatify-skills.vercel.app"><img src="https://img.shields.io/badge/website-Visit%20Design%20Skills-111111?style=flat" alt="Design Skills website" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat" alt="MIT license" /></a>
 </p>
 
@@ -14,6 +14,8 @@
   Design guidance for coding agents.<br/>
   Context-led, evidence-aware, and adaptable to the project.
 </p>
+
+<p align="center"><a href="https://isolatify-skills.vercel.app">Explore the Design Skills website ↗</a></p>
 
 <p align="center"><code>npx skills add theisolatifybrand/design-skills</code></p>
 

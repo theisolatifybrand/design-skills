@@ -76,6 +76,7 @@ Use the relevant references when they answer a real implementation question:
 - `references/motion.md` — motion decisions and implementation boundaries.
 - `references/anti-slop.md` — common weak defaults and corrective questions, not a blacklist.
 - `references/craft-floor.md` — distinction between standards, project constraints, and heuristics.
+- `references/web-experiences.md` — route-specific jobs, shared shells, interactive states, URL behavior, and route QA.
 
 A few dependable checks:
 - Use a clear type hierarchy and preserve comfortable reading at the user's zoom and viewport.
@@ -98,6 +99,19 @@ Use companion skills when their expertise materially improves the task; do not l
 | Headlines, interface strings, voice, or copy review | `isolatify-copy` |
 
 Read local skill descriptions first and then only the relevant instructions. A specialist skill informs the solution; it does not override the user, platform requirements, established project conventions, or verified facts. Before selecting, recommending, installing, or integrating a third-party service/tool, follow the host's service-recommendation workflow.
+
+### Multi-route and interactive products
+
+For a multi-route site, give each route a clear user job and content boundary. Share navigation,
+footer, and design tokens where that improves continuity; preserve direct links, browser history,
+and a visible active-route state. Do not make every route a copy of the home page.
+
+For interactive surfaces, define the control, state change, feedback, keyboard path, empty or
+error recovery, and reduced-motion behavior before animation. Use search, filters, tabs, and
+disclosures when they help a real task, not just to make a page feel interactive. Keep state in
+the URL when people need to share, reload, or navigate back to it. In Next.js, keep static route
+content server-rendered and isolate browser state and animation in small client components. See
+`references/web-experiences.md` for planning and proportionate route verification.
 
 ## 6. Compose and implement
 

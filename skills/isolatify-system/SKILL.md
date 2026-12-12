@@ -146,6 +146,12 @@ Do not invent states with no user or system trigger. If a relevant state is miss
 
 Spec examples and optional state matrix: `references/components.md`.
 
+When adapting a component from a public catalog, inspect its source or demo, license, dependencies,
+responsive behavior, keyboard and assistive-technology behavior, and fit with the current system.
+Prefer adapting its useful interaction over copying its styling. Do not claim a catalog MCP,
+installation, or integration was used unless it was actually available and run; document any
+required key or account access without placing credentials in source.
+
 ---
 
 ## 6. Icons

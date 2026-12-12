@@ -53,7 +53,7 @@
     "type": "git",
     "url": "git+https://github.com/theisolatifybrand/design-skills.git"
   },
-  "homepage": "https://github.com/theisolatifybrand/design-skills#readme",
+  "homepage": "https://isolatify-skills.vercel.app",
   "bugs": {
     "url": "https://github.com/theisolatifybrand/design-skills/issues"
   }

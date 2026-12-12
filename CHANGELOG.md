@@ -1,6 +1,17 @@
 # Changelog
 
-## 3.0.0 — 2026-12-13
+## Unreleased
+
+- Added `isolatify-design/references/web-experiences.md` for route-specific page jobs, shared shells, interactive state contracts, URL behavior, third-party component-catalog evaluation, and proportionate browser verification.
+- Updated `isolatify-design` to cover multi-route and interactive products without forcing a generic page template.
+- Added Motion for React and Next.js App Router guidance to `isolatify-motion`, including small client boundaries, reduced motion, and valid state when transitions are interrupted.
+- Added multi-route interaction coverage to `isolatify-critique` and public component-catalog evaluation guidance to `isolatify-system`.
+- Expanded the Next.js website with Home, Docs, Guide, and Changelog routes; interactive skill search and task tabs; a responsive shared topbar; and direct GitHub links.
+- Published the website at https://isolatify-skills.vercel.app and linked it from the repository README and package homepage.
+- Adapted the guide's tab pattern from publicly available 21st.dev references. The 21st.dev MCP and keyed component installation were not available, so no MCP collaboration or component installation is claimed.
+- Verification: `npm test` passed; the live website routes and assets returned HTTP 200, and the browser search filter worked with no console errors.
+
+## 3.0.0 — 2026-12-12
 
 A context-led redesign informed by research across twelve design-skill repositories.
 

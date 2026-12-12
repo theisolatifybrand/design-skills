@@ -38,7 +38,7 @@ Use only the dimensions relevant to the artifact. For a broad review, consider:
 2. **Content and language:** Are terms, instructions, proof, and errors clear and truthful?
 3. **Layout and responsive behavior:** Do grouping, alignment, density, and content adaptation hold up?
 4. **Typography and color:** Are reading, hierarchy, contrast, and semantic roles appropriate?
-5. **Interaction and states:** Are affordances, feedback, recovery, and state changes understandable?
+5. **Interaction and states:** Are affordances, feedback, recovery, and state changes understandable? For a multi-route surface, are destinations, active-route indication, and relevant direct-link or back/forward behavior clear?
 6. **Accessibility:** Which applicable requirements or user needs were checked, and how?
 7. **Visual craft and motion:** Do material, depth, icons, transitions, and animation serve this context?
 

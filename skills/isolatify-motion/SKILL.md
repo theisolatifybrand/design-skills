@@ -158,7 +158,50 @@ Use these patterns as starting points. For an unfamiliar or complex interaction,
 
 ---
 
-## 8. Reference files
+## 8. React and Next.js implementation
+
+Use Motion for React when the project or user selects it; do not add a motion library by
+habit. The current package is `motion`, with React APIs imported from `motion/react`:
+
+```bash
+npm install motion
+```
+
+```jsx
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+
+export function ActiveMarker({ active }) {
+  const reduceMotion = useReducedMotion();
+  return active ? (
+    <motion.span
+      layoutId="active-marker"
+      transition={reduceMotion
+        ? { duration: 0 }
+        : { type: "spring", stiffness: 420, damping: 34 }}
+      aria-hidden="true"
+    />
+  ) : null;
+}
+```
+
+In the Next.js App Router, route files are Server Components by default. Keep the page and
+static content on the server; put hooks, browser APIs, interactive state, and client-side
+animation in the smallest component that needs them, marked with `"use client"`. A shared
+layout can render that client navigation beside server-rendered route content. Use
+`motion/react-client` only when the effect needs no client-only hooks or event state and the
+installed Motion version documents that server component API. Check the official
+[Motion installation guide](https://motion.dev/docs/react-installation) for version-specific
+setup rather than relying on older `framer-motion` import examples.
+
+Motion is optional. First define the state transition and its accessible end state, then
+choose CSS, the Web Animations API, Motion, or another project-supported mechanism. Tabs must
+keep their selected state, focus, and panel relationship valid if animation is interrupted or
+reduced. Do not use animation completion as the source of truth for route or application
+state.
+
+## 9. Reference files
 
 | File | Use for |
 |---|---|
@@ -173,6 +216,6 @@ for the review pass, `isolatify-3d-stage` when a real object moves in the browse
 
 ---
 
-## 9. Output contract
+## 10. Output contract
 
 For substantial work, report the motion's purpose and key implementation decisions, relevant interruption and reduced-motion checks, and performance evidence or limitations. Keep the handoff proportional; never claim an unobserved frame rate.
